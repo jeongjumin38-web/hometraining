@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>새해 다이어트 저충격 홈트 페이스메이커 v4 (PC · 모바일 통합 반응형)</title>
+<style>
+  :root {
+    --bg: #090d16;
+    --panel: #131b2e;
+    --panel-inner: #0c1220;
+    --border: rgba(255, 255, 255, 0.08);
+    --accent: #38bdf8;
+    --accent-work: #22c55e;
+    --accent-rest: #f59e0b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: clamp(12px, 2.5vw, 28px);
+  }
+  .dashboard {
+    width: 100%;
+    max-width: 1200px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: clamp(20px, 2.5vw, 28px);
+    padding: clamp(16px, 2.5vw, 30px);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 2vw, 22px);
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: clamp(12px, 1.5vw, 18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .title-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .app-title {
+    font-size: clamp(18px, 2vw, 22px);
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .badge {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .shortcut-hint {
+    font-size: 12.5px;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.04);
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .shortcut-hint kbd {
+    background: rgba(255, 255, 255, 0.12);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--text);
+    font-family: monospace;
+    font-size: 11.5px;
+  }
+  .btn-wake {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .btn-wake.active {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: rgba(34, 197, 94, 0.35);
+    color: #86efac;
+  }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: clamp(16px, 2.5vw, 28px);
+    align-items: stretch;
+  }
+  .stage-card {
+    background: radial-gradient(circle at center, rgba(56, 189, 248, 0.09) 0%, var(--panel-inner) 100%);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: clamp(14px, 2vw, 24px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 430px;
+  }
+  .stage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .pose-label {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 10px;
+  }
+  .phase-tag {
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: rgba(34, 197, 94, 0.2);
+    color: var(--accent-work);
+  }
+  .phase-tag.rest {
+    background: rgba(245, 158, 11, 0.2);
+    color: var(--accent-rest);
+  }
+  .svg-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 0;
+  }
+  svg#poseCanvas {
+    width: 100%;
+    max-width: 460px;
+    height: clamp(190px, 28vw, 300px);
+  }
+  .cue-banner {
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.28);
+    color: #86efac;
+    font-size: clamp(14px, 1.4vw, 16.5px);
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 12px;
+    text-align: center;
+  }
+  .cue-banner.rest {
+    background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(245, 158, 11, 0.3);
+    color: #fcd34d;
+  }
+  .control-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .ex-info-box {
+    background: var(--panel-inner);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: clamp(14px, 1.8vw, 20px);
+  }
+  .step-sub {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .exercise-name {
+    font-size: clamp(23px, 2.4vw, 30px);
+    font-weight: 800;
+    margin-bottom: 6px;
+    line-height: 1.25;
+  }
+  .exercise-desc {
+    font-size: clamp(13.5px, 1.2vw, 15px);
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .counter-box {
+    background: var(--panel-inner);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: clamp(16px, 2vw, 22px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .counter-main {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .counter-num {
+    font-size: clamp(54px, 6vw, 80px);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--accent-work);
+    font-variant-numeric: tabular-nums;
+  }
+  .counter-num.rest {
+    color: var(--accent-rest);
+  }
+  .counter-sub {
+    font-size: clamp(15px, 1.4vw, 18px);
+    color: var(--muted);
+    font-weight: 700;
+    text-align: right;
+  }
+  .progress-wrap {
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--accent-work);
+    transition: width 0.2s linear;
+  }
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 8px;
+  }
+  button.ctrl-btn {
+    border: none;
+    border-radius: 13px;
+    padding: 14px 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, filter 0.15s;
+  }
+  button.ctrl-btn:hover {
+    filter: brightness(1.08);
+  }
+  button.ctrl-btn:active {
+    transform: scale(0.97);
+  }
+  .btn-start {
+    background: var(--accent-work);
+    color: #052e16;
+    font-size: 16.5px;
+  }
+  .btn-start.running {
+    background: var(--accent-rest);
+    color: #451a03;
+  }
+  .btn-sub {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+  }
+  .routine-panel {
+    background: var(--panel-inner);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+  .routine-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    gap: 8px;
+  }
+  select {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .routine-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .routine-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    font-size: 13.5px;
+    border-radius: 10px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .routine-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+  }
+  .routine-item.active {
+    background: rgba(56, 189, 248, 0.18);
+    color: var(--text);
+    font-weight: 700;
+  }
+  .footer-note {
+    text-align: center;
+    font-size: 11.5px;
+    color: #64748b;
+    line-height: 1.4;
+  }
+
+  /* Tablet & Mobile Responsive Layout */
+  @media (max-width: 860px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+    .stage-card {
+      min-height: auto;
+    }
+    .shortcut-hint {
+      display: none;
+    }
+    .controls-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .btn-start {
+      grid-column: span 2;
+      padding: 16px;
+      font-size: 17px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="dashboard">
+  <div class="top-bar">
+    <div class="title-area">
+      <div class="app-title">저충격 공복 홈트 페이스메이커</div>
+      <span class="badge" id="setDisplay">1 / 3 세트</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn-wake" id="wakeBtn" onclick="toggleWakeLock()" title="운동 중 화면 꺼짐 방지">화면 켜짐 유지: 꺼짐</button>
+      <div class="shortcut-hint">
+        단축키: <kbd>Space</kbd> 시작/정지 · <kbd>→</kbd> 건너뛰기 · <kbd>R</kbd> 초기화
+      </div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left / Top: Visual Pose Animation -->
+    <div class="stage-card">
+      <div class="stage-header">
+        <div class="pose-label" id="poseLabel">동작 자세 가이드</div>
+        <div class="phase-tag" id="phaseTag">READY</div>
+      </div>
+
+      <div class="svg-wrapper">
+        <svg id="poseCanvas" viewBox="0 0 240 170"></svg>
+      </div>
+
+      <div class="cue-banner" id="cueBanner">목록에서 동작을 선택하면 자세를 미리 볼 수 있습니다</div>
+    </div>
+
+    <!-- Right / Bottom: Counter, Controls & Routine List -->
+    <div class="control-card">
+      <div class="ex-info-box">
+        <div class="step-sub" id="stepDisplay">운동 준비 완료</div>
+        <div class="exercise-name" id="exName">홈트 자세 페이스메이커</div>
+        <div class="exercise-desc" id="exDesc">'운동 시작'을 누르면 5초 준비 카운트다운 후 자동으로 루틴이 시작됩니다.</div>
+      </div>
+
+      <div class="counter-box">
+        <div class="counter-main">
+          <div class="counter-num" id="counterNum">READY</div>
+          <div class="counter-sub" id="counterSub">총 3세트 · 약 15~20분</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="controls-grid">
+          <button class="ctrl-btn btn-start" id="startBtn" onclick="toggleTimer()">운동 시작</button>
+          <button class="ctrl-btn btn-sub" onclick="skipStep()">다음 단계</button>
+          <button class="ctrl-btn btn-sub" onclick="resetTimer()">초기화</button>
+        </div>
+      </div>
+
+      <div class="routine-panel">
+        <div class="routine-header">
+          <span>루틴 목록 (터치/클릭 시 미리보기)</span>
+          <div>
+            <label for="tempoSelect">속도: </label>
+            <select id="tempoSelect" onchange="updateTempo()">
+              <option value="3200">천천히 (3.2초)</option>
+              <option value="2600" selected>표준 (2.6초)</option>
+              <option value="2000">빠르게 (2.0초)</option>
+            </select>
+          </div>
+        </div>
+        <div class="routine-list" id="routineList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+  </div>
+</div>
+
+<script>
+  const TOTAL_SETS = 3;
+  const exercises = [
+    { id: "squat", name: "1. 슬로우 스쿼트", type: "reps", target: 12, desc: "엉덩이를 뒤로 빼며 무릎이 발끝을 넘지 않게 천천히 앉았다 일어납니다." },
+    { id: "pushup", name: "2. 인클라인 푸시업", type: "reps", target: 12, desc: "책상이나 식탁, 벽을 짚고 몸을 일직선으로 유지한 채 가슴을 내렸다 밉니다." },
+    { id: "burpee", name: "3. 슬로우 버피", type: "reps", target: 10, desc: "점프 없이 손 짚고 → 한 발씩 뒤로 → 한 발씩 앞으로 → 일어나 만세!" },
+    { id: "birddog", name: "4. 버드독 (좌우 교대)", type: "reps", target: 14, desc: "네발기기 자세에서 오른팔·왼다리 / 왼팔·오른다리를 쭉 뻗습니다." },
+    { id: "plank", name: "5. 플랭크 버티기", type: "time", target: 35, desc: "팔꿈치를 대고 머리부터 발끝까지 일직선으로 복부에 힘을 주고 버팁니다." }
+  ];
+
+  let sequence = [];
+  let currentIndex = 0;
+  let currentCount = 0;
+  let isRunning = false;
+  let timerId = null;
+  let repTempo = 2600;
+  let audioCtx = null;
+  let wakeLock = null;
+
+  let activeAnimId = "squat";
+  let animStartTime = performance.now();
+
+  async function toggleWakeLock() {
+    const btn = document.getElementById("wakeBtn");
+    if (!("wakeLock" in navigator)) {
+      btn.textContent = "화면 유지 미지원 브라우저";
+      return;
+    }
+    try {
+      if (wakeLock === null) {
+        wakeLock = await navigator.wakeLock.request("screen");
+        btn.textContent = "화면 켜짐 유지: 켜짐";
+        btn.classList.add("active");
+        wakeLock.addEventListener("release", () => {
+          wakeLock = null;
+          btn.textContent = "화면 켜짐 유지: 꺼짐";
+          btn.classList.remove("active");
+        });
+      } else {
+        await wakeLock.release();
+        wakeLock = null;
+      }
+    } catch (e) {
+      btn.textContent = "화면 켜짐 유지: 꺼짐";
+    }
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function lerpPose(p1, p2, t) {
+    const out = {};
+    for (const k in p1) {
+      if (Array.isArray(p1[k])) {
+        out[k] = [lerp(p1[k][0], p2[k][0], t), lerp(p1[k][1], p2[k][1], t)];
+      } else {
+        out[k] = lerp(p1[k], p2[k], t);
+      }
+    }
+    return out;
+  }
+
+  function getPoseAtPhase(id, phase, altSide) {
+    const s = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
+
+    if (id === "squat") {
+      const stand = {
+        head: [120, 32], neck: [120, 46], shoulder: [120, 52],
+        hip: [120, 92], knee: [120, 124], ankle: [120, 152], foot: [134, 152],
+        elbow: [125, 76], hand: [134, 92]
+      };
+      const down = {
+        head: [130, 62], neck: [126, 74], shoulder: [124, 80],
+        hip: [94, 112], knee: [132, 118], ankle: [120, 152], foot: [134, 152],
+        elbow: [144, 84], hand: [164, 82]
+      };
+      return {
+        pose: lerpPose(stand, down, s),
+        cue: s > 0.5 ? "엉덩이 뒤로 빼기! 무릎 발끝 주의" : "뒤꿈치로 바닥을 밀며 일어나기",
+        prop: null
+      };
+    }
+
+    if (id === "pushup") {
+      const top = {
+        head: [148, 42], neck: [140, 52], shoulder: [134, 58],
+        hip: [96, 102], knee: [72, 128], ankle: [48, 152], foot: [58, 152],
+        elbow: [152, 72], hand: [170, 82]
+      };
+      const bottom = {
+        head: [166, 62], neck: [156, 70], shoulder: [150, 76],
+        hip: [104, 112], knee: [76, 132], ankle: [48, 152], foot: [58, 152],
+        elbow: [142, 92], hand: [170, 82]
+      };
+      return {
+        pose: lerpPose(top, bottom, s),
+        cue: s > 0.5 ? "가슴을 식탁/벽 쪽으로 천천히 내리기" : "허리가 처지지 않게 일직선으로 밀기",
+        prop: "table"
+      };
+    }
+
+    if (id === "burpee") {
+      const reachUp = {
+        head: [120, 34], neck: [120, 48], shoulder: [120, 54],
+        hip: [120, 94], knee: [120, 124], ankle: [120, 152], foot: [132, 152],
+        elbow: [122, 32], hand: [124, 12]
+      };
+      const crouch = {
+        head: [142, 94], neck: [134, 102], shoulder: [130, 108],
+        hip: [96, 122], knee: [126, 132], ankle: [120, 152], foot: [132, 152],
+        elbow: [144, 130], hand: [152, 152]
+      };
+      const plank = {
+        head: [166, 114], neck: [156, 120], shoulder: [148, 124],
+        hip: [104, 132], knee: [72, 142], ankle: [42, 152], foot: [42, 144],
+        elbow: [150, 138], hand: [152, 152]
+      };
+
+      if (phase < 0.25) {
+        return { pose: lerpPose(reachUp, crouch, phase / 0.25), cue: "1단계: 무릎 굽혀 손 바닥 짚기", prop: null };
+      } else if (phase < 0.55) {
+        return { pose: lerpPose(crouch, plank, (phase - 0.25) / 0.30), cue: "2단계: 점프 없이 한 발씩 뒤로 뻗기!", prop: null };
+      } else if (phase < 0.80) {
+        return { pose: lerpPose(plank, crouch, (phase - 0.55) / 0.25), cue: "3단계: 한 발씩 앞으로 당기기", prop: null };
+      } else {
+        return { pose: lerpPose(crouch, reachUp, (phase - 0.80) / 0.20), cue: "4단계: 허리 펴고 일어나 만세!", prop: null };
+      }
+    }
+
+    if (id === "birddog") {
+      const base = {
+        head: [164, 92], neck: [152, 98], shoulder: [144, 102],
+        hip: [94, 102], knee: [94, 136], ankle: [74, 152], foot: [66, 152],
+        elbow: [144, 126], hand: [144, 152],
+        altHand: [144, 152], altFoot: [66, 152]
+      };
+      const extend = {
+        head: [166, 90], neck: [154, 96], shoulder: [144, 100],
+        hip: [94, 102], knee: [94, 136], ankle: [74, 152], foot: [66, 152],
+        elbow: [144, 126], hand: [144, 152],
+        altHand: [198, 94], altFoot: [36, 98]
+      };
+      return {
+        pose: lerpPose(base, extend, s),
+        cue: altSide ? "교대: 왼팔 · 오른다리 쭉 뻗기" : "교대: 오른팔 · 왼다리 쭉 뻗기",
+        prop: "birddog"
+      };
+    }
+
+    if (id === "plank") {
+      const b = Math.sin(phase * Math.PI * 2) * 2;
+      return {
+        pose: {
+          head: [172, 118 + b], neck: [160, 122 + b], shoulder: [150, 125 + b],
+          hip: [104, 132 + b * 0.7], knee: [72, 142], ankle: [42, 152], foot: [42, 144],
+          elbow: [152, 150], hand: [174, 152]
+        },
+        cue: "허리가 아래로 꺾이지 않게 배에 힘 꽉 주기!",
+        prop: null
+      };
+    }
+
+    const walkA = {
+      head: [120, 34], neck: [120, 48], shoulder: [120, 54],
+      hip: [120, 94], knee: [126, 122], ankle: [122, 152], foot: [134, 152],
+      elbow: [112, 74], hand: [124, 86],
+      altKnee: [112, 112], altFoot: [106, 138]
+    };
+    const walkB = {
+      head: [120, 32], neck: [120, 46], shoulder: [120, 52],
+      hip: [120, 92], knee: [114, 112], ankle: [110, 138], foot: [122, 138],
+      elbow: [128, 72], hand: [138, 82],
+      altKnee: [124, 124], altFoot: [134, 152]
+    };
+    return {
+      pose: lerpPose(walkA, walkB, s),
+      cue: "호흡을 고르며 가볍게 제자리 걷기",
+      prop: "walk"
+    };
+  }
+
+  function drawFigure(data, isRest) {
+    const svg = document.getElementById("poseCanvas");
+    const p = data.pose;
+    const primary = isRest ? "#f59e0b" : "#22c55e";
+    const secondary = "#38bdf8";
+
+    let extraSvg = "";
+    extraSvg += `<line x1="16" y1="154" x2="224" y2="154" stroke="rgba(148,163,184,0.35)" stroke-width="3" stroke-linecap="round"/>`;
+
+    if (data.prop === "table") {
+      extraSvg += `<rect x="166" y="82" width="46" height="8" rx="4" fill="#64748b"/>`;
+      extraSvg += `<line x1="189" y1="90" x2="189" y2="154" stroke="#475569" stroke-width="6" stroke-linecap="round"/>`;
+    }
+
+    if (data.prop === "birddog") {
+      extraSvg += `<line x1="${p.shoulder[0]}" y1="${p.shoulder[1]}" x2="${p.altHand[0]}" y2="${p.altHand[1]}" stroke="${secondary}" stroke-width="7" stroke-linecap="round"/>`;
+      extraSvg += `<line x1="${p.hip[0]}" y1="${p.hip[1]}" x2="${p.altFoot[0]}" y2="${p.altFoot[1]}" stroke="${secondary}" stroke-width="8" stroke-linecap="round"/>`;
+    } else if (data.prop === "walk") {
+      extraSvg += `<polyline points="${p.hip[0]},${p.hip[1]} ${p.altKnee[0]},${p.altKnee[1]} ${p.altFoot[0]},${p.altFoot[1]}" fill="none" stroke="rgba(148,163,184,0.55)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+
+    extraSvg += `<polyline points="${p.hip[0]},${p.hip[1]} ${p.knee[0]},${p.knee[1]} ${p.ankle[0]},${p.ankle[1]} ${p.foot[0]},${p.foot[1]}" fill="none" stroke="#e2e8f0" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    extraSvg += `<line x1="${p.hip[0]}" y1="${p.hip[1]}" x2="${p.shoulder[0]}" y2="${p.shoulder[1]}" stroke="${primary}" stroke-width="11" stroke-linecap="round"/>`;
+    extraSvg += `<polyline points="${p.shoulder[0]},${p.shoulder[1]} ${p.elbow[0]},${p.elbow[1]} ${p.hand[0]},${p.hand[1]}" fill="none" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+    extraSvg += `<circle cx="${p.head[0]}" cy="${p.head[1]}" r="11" fill="#f8fafc" stroke="${primary}" stroke-width="3"/>`;
+    extraSvg += `<circle cx="${p.knee[0]}" cy="${p.knee[1]}" r="3.5" fill="${secondary}"/>`;
+    extraSvg += `<circle cx="${p.hip[0]}" cy="${p.hip[1]}" r="3.5" fill="${secondary}"/>`;
+
+    svg.innerHTML = extraSvg;
+
+    const cueEl = document.getElementById("cueBanner");
+    cueEl.textContent = data.cue;
+    cueEl.className = isRest ? "cue-banner rest" : "cue-banner";
+  }
+
+  function animateLoop(now) {
+    const cycleMs = activeAnimId === "burpee" ? Math.max(3200, repTempo * 1.35) :
+                    activeAnimId === "plank" ? 3000 :
+                    activeAnimId === "rest" ? 1400 : repTempo;
+
+    const elapsed = now - animStartTime;
+    const phase = (elapsed % cycleMs) / cycleMs;
+    const altSide = Math.floor(elapsed / cycleMs) % 2 === 1;
+
+    const isRest = activeAnimId === "rest";
+    const poseData = getPoseAtPhase(activeAnimId, phase, altSide);
+    drawFigure(poseData, isRest);
+
+    requestAnimationFrame(animateLoop);
+  }
+
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playBeep(freq = 600, duration = 0.12, type = 'sine') {
+    try {
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function buildSequence() {
+    sequence = [];
+    sequence.push({
+      set: 1,
+      exIdx: 0,
+      animId: "squat",
+      phase: "시작 준비",
+      isRest: true,
+      name: "운동 시작 준비 (5초)",
+      desc: "첫 번째 동작(슬로우 스쿼트) 자세를 확인하며 준비하세요.",
+      mode: "countdown",
+      target: 5
+    });
+
+    for (let s = 1; s <= TOTAL_SETS; s++) {
+      exercises.forEach((ex, idx) => {
+        sequence.push({
+          set: s,
+          exIdx: idx,
+          animId: ex.id,
+          phase: "운동 진행 중",
+          isRest: false,
+          name: ex.name,
+          desc: ex.desc,
+          mode: ex.type === "reps" ? "countup" : "countdown",
+          target: ex.target
+        });
+
+        if (idx < exercises.length - 1) {
+          sequence.push({
+            set: s,
+            exIdx: idx + 1,
+            animId: exercises[idx + 1].id,
+            phase: "동작 전환 휴식",
+            isRest: true,
+            name: "다음 자세 미리보기 (15초)",
+            desc: "다음 동작: " + exercises[idx + 1].name + " — " + exercises[idx + 1].desc,
+            mode: "countdown",
+            target: 15
+          });
+        }
+      });
+
+      if (s < TOTAL_SETS) {
+        sequence.push({
+          set: s,
+          exIdx: -1,
+          animId: "rest",
+          phase: "세트 간 휴식",
+          isRest: true,
+          name: s + "세트 완료! 휴식 (75초)",
+          desc: "제자리에서 가볍게 걸으며 호흡을 고르고 물을 한 모금 드세요.",
+          mode: "countdown",
+          target: 75
+        });
+      }
+    }
+  }
+
+  function previewExercise(idx) {
+    if (isRunning) return;
+    const ex = exercises[idx];
+    activeAnimId = ex.id;
+    animStartTime = performance.now();
+    document.getElementById("poseLabel").textContent = "자세 미리보기 모드";
+    document.getElementById("stepDisplay").textContent = "미리보기 선택됨";
+    document.getElementById("exName").textContent = ex.name;
+    document.getElementById("exDesc").textContent = ex.desc;
+    document.getElementById("counterNum").textContent = ex.type === "reps" ? ex.target + "회" : ex.target + "초";
+    document.getElementById("counterSub").textContent = "운동 시작을 누르면 카운트가 시작됩니다";
+    renderRoutineList(idx);
+  }
+
+  function renderRoutineList(activeExIdx) {
+    const listEl = document.getElementById("routineList");
+    listEl.innerHTML = exercises.map((ex, idx) => {
+      const unit = ex.type === "reps" ? ex.target + "회" : ex.target + "초";
+      const cls = idx === activeExIdx ? "routine-item active" : "routine-item";
+      return `<div class="${cls}" onclick="previewExercise(${idx})"><span>${ex.name}</span><span>${unit}</span></div>`;
+    }).join("");
+  }
+
+  function updateDisplay() {
+    if (currentIndex >= sequence.length) {
+      document.getElementById("phaseTag").textContent = "COMPLETE";
+      document.getElementById("phaseTag").className = "phase-tag";
+      document.getElementById("poseLabel").textContent = "루틴 완주 성공";
+      document.getElementById("stepDisplay").textContent = "모든 세트 종료";
+      document.getElementById("exName").textContent = "오늘 운동 완료!";
+      document.getElementById("exDesc").textContent = "총 3세트 루틴을 모두 완주하셨습니다. 가볍게 마무리 스트레칭을 해주세요.";
+      document.getElementById("counterNum").textContent = "DONE";
+      document.getElementById("counterNum").className = "counter-num";
+      document.getElementById("counterSub").textContent = "수고하셨습니다!";
+      document.getElementById("progressBar").style.width = "100%";
+      document.getElementById("startBtn").textContent = "다시 시작하기";
+      document.getElementById("startBtn").className = "ctrl-btn btn-start";
+      activeAnimId = "rest";
+      isRunning = false;
+      playBeep(880, 0.4, 'triangle');
+      renderRoutineList(-1);
+      return;
+    }
+
+    const step = sequence[currentIndex];
+    if (activeAnimId !== step.animId) {
+      activeAnimId = step.animId;
+      animStartTime = performance.now();
+    }
+
+    document.getElementById("setDisplay").textContent = `${step.set} / ${TOTAL_SETS} 세트`;
+    document.getElementById("stepDisplay").textContent = step.phase;
+    document.getElementById("poseLabel").textContent = step.isRest ? "다음 자세 가이드" : "실시간 자세 가이드";
+    
+    const tagEl = document.getElementById("phaseTag");
+    tagEl.textContent = step.isRest ? "REST / READY" : "WORKOUT";
+    tagEl.className = step.isRest ? "phase-tag rest" : "phase-tag";
+
+    document.getElementById("exName").textContent = step.name;
+    document.getElementById("exDesc").textContent = step.desc;
+
+    const numEl = document.getElementById("counterNum");
+    numEl.className = step.isRest ? "counter-num rest" : "counter-num";
+
+    let progress = 0;
+    if (step.mode === "countup") {
+      numEl.textContent = currentCount;
+      document.getElementById("counterSub").textContent = `목표: ${step.target}회`;
+      progress = (currentCount / step.target) * 100;
+    } else {
+      const remain = step.target - currentCount;
+      numEl.textContent = remain + "초";
+      document.getElementById("counterSub").textContent = step.isRest ? "남은 휴식 시간" : `목표: ${step.target}초 버티기`;
+      progress = (currentCount / step.target) * 100;
+    }
+
+    document.getElementById("progressBar").style.width = `${Math.min(100, progress)}%`;
+    document.getElementById("progressBar").style.background = step.isRest ? "var(--accent-rest)" : "var(--accent-work)";
+    renderRoutineList(step.exIdx);
+  }
+
+  function scheduleNextTick() {
+    if (!isRunning) return;
+    if (currentIndex >= sequence.length) {
+      updateDisplay();
+      return;
+    }
+
+    const step = sequence[currentIndex];
+    const interval = step.mode === "countup" ? repTempo : 1000;
+
+    timerId = setTimeout(() => {
+      if (!isRunning) return;
+      currentCount++;
+
+      if (currentCount > step.target) {
+        currentIndex++;
+        currentCount = (currentIndex < sequence.length && sequence[currentIndex].mode === "countup") ? 1 : 0;
+        playBeep(880, 0.2, 'triangle');
+        updateDisplay();
+        scheduleNextTick();
+      } else {
+        if (step.mode === "countup") {
+          playBeep(currentCount === step.target ? 780 : 520, 0.12);
+        } else {
+          const remain = step.target - currentCount;
+          if (remain <= 3 && remain > 0) playBeep(660, 0.1);
+        }
+        updateDisplay();
+        scheduleNextTick();
+      }
+    }, interval);
+  }
+
+  function toggleTimer() {
+    initAudio();
+    if (currentIndex >= sequence.length) {
+      resetTimer();
+    }
+    isRunning = !isRunning;
+    const btn = document.getElementById("startBtn");
+    if (isRunning) {
+      btn.textContent = "일시정지";
+      btn.className = "ctrl-btn btn-start running";
+      if (currentCount === 0 && sequence[currentIndex].mode === "countup") {
+        currentCount = 1;
+      }
+      if (wakeLock === null && "wakeLock" in navigator) {
+        toggleWakeLock();
+      }
+      playBeep(660, 0.15);
+      updateDisplay();
+      scheduleNextTick();
+    } else {
+      btn.textContent = "계속하기";
+      btn.className = "ctrl-btn btn-start";
+      clearTimeout(timerId);
+    }
+  }
+
+  function skipStep() {
+    clearTimeout(timerId);
+    currentIndex++;
+    if (currentIndex < sequence.length) {
+      currentCount = sequence[currentIndex].mode === "countup" ? 1 : 0;
+    }
+    updateDisplay();
+    if (isRunning) {
+      playBeep(700, 0.12);
+      scheduleNextTick();
+    }
+  }
+
+  function resetTimer() {
+    clearTimeout(timerId);
+    isRunning = false;
+    currentIndex = 0;
+    currentCount = 0;
+    activeAnimId = "squat";
+    animStartTime = performance.now();
+    buildSequence();
+    document.getElementById("startBtn").textContent = "운동 시작";
+    document.getElementById("startBtn").className = "ctrl-btn btn-start";
+    document.getElementById("phaseTag").textContent = "READY";
+    document.getElementById("phaseTag").className = "phase-tag";
+    document.getElementById("poseLabel").textContent = "동작 자세 가이드";
+    document.getElementById("stepDisplay").textContent = "운동 준비 완료";
+    document.getElementById("exName").textContent = "홈트 자세 페이스메이커";
+    document.getElementById("exDesc").textContent = "'운동 시작'을 누르면 5초 준비 카운트다운 후 자동으로 루틴이 시작됩니다.";
+    document.getElementById("counterNum").textContent = "READY";
+    document.getElementById("counterNum").className = "counter-num";
+    document.getElementById("counterSub").textContent = "총 3세트 · 약 15~20분";
+    document.getElementById("progressBar").style.width = "0%";
+    document.getElementById("setDisplay").textContent = "1 / 3 세트";
+    renderRoutineList(0);
+  }
+
+  function updateTempo() {
+    repTempo = parseInt(document.getElementById("tempoSelect").value, 10);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "SELECT") return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      toggleTimer();
+    } else if (e.code === "ArrowRight") {
+      e.preventDefault();
+      skipStep();
+    } else if (e.code === "KeyR") {
+      e.preventDefault();
+      resetTimer();
+    }
+  });
+
+  buildSequence();
+  renderRoutineList(0);
+  requestAnimationFrame(animateLoop);
+</script>
+</body>
+</html>
