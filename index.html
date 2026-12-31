@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>새해 다이어트 저충격 홈트 페이스메이커 v4 (PC · 모바일 통합 반응형)</title>
+<title>모던 애슬레저 홈트 페이스메이커 v6</title>
 <style>
   :root {
-    --bg: #090d16;
-    --panel: #131b2e;
-    --panel-inner: #0c1220;
+    --bg: #080a0f;
+    --panel: #111520;
+    --panel-inner: #0b0e17;
     --border: rgba(255, 255, 255, 0.08);
-    --accent: #38bdf8;
-    --accent-work: #22c55e;
+    --accent: #0ea5e9;
+    --accent-soft: #38bdf8;
+    --accent-work: #10b981;
     --accent-rest: #f59e0b;
     --text: #f8fafc;
     --muted: #94a3b8;
@@ -43,7 +44,7 @@
     border: 1px solid var(--border);
     border-radius: clamp(20px, 2.5vw, 28px);
     padding: clamp(16px, 2.5vw, 30px);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
     display: flex;
     flex-direction: column;
     gap: clamp(14px, 2vw, 22px);
@@ -66,11 +67,11 @@
   .app-title {
     font-size: clamp(18px, 2vw, 22px);
     font-weight: 800;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.4px;
   }
   .badge {
-    background: rgba(56, 189, 248, 0.15);
-    color: var(--accent);
+    background: rgba(14, 165, 233, 0.16);
+    color: var(--accent-soft);
     padding: 5px 12px;
     border-radius: 999px;
     font-size: 13px;
@@ -84,7 +85,7 @@
   .shortcut-hint {
     font-size: 12.5px;
     color: var(--muted);
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.03);
     padding: 6px 12px;
     border-radius: 10px;
     border: 1px solid var(--border);
@@ -98,7 +99,7 @@
     font-size: 11.5px;
   }
   .btn-wake {
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.05);
     border: 1px solid var(--border);
     color: var(--muted);
     font-size: 12.5px;
@@ -108,25 +109,25 @@
     cursor: pointer;
   }
   .btn-wake.active {
-    background: rgba(34, 197, 94, 0.15);
-    border-color: rgba(34, 197, 94, 0.35);
-    color: #86efac;
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
   }
   .main-grid {
     display: grid;
-    grid-template-columns: 1.3fr 1fr;
+    grid-template-columns: 1.35fr 1fr;
     gap: clamp(16px, 2.5vw, 28px);
     align-items: stretch;
   }
   .stage-card {
-    background: radial-gradient(circle at center, rgba(56, 189, 248, 0.09) 0%, var(--panel-inner) 100%);
+    background: radial-gradient(circle at 50% 42%, rgba(14, 165, 233, 0.14) 0%, rgba(30, 41, 59, 0.25) 55%, var(--panel-inner) 100%);
     border: 1px solid var(--border);
     border-radius: 22px;
     padding: clamp(14px, 2vw, 24px);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 430px;
+    min-height: 460px;
   }
   .stage-header {
     display: flex;
@@ -137,19 +138,20 @@
   .pose-label {
     background: rgba(15, 23, 42, 0.85);
     border: 1px solid var(--border);
-    color: var(--accent);
+    color: #7dd3fc;
     font-size: 13px;
     font-weight: 700;
     padding: 5px 12px;
     border-radius: 10px;
+    letter-spacing: 0.2px;
   }
   .phase-tag {
     padding: 5px 14px;
     border-radius: 999px;
     font-size: 13px;
     font-weight: 800;
-    letter-spacing: 0.5px;
-    background: rgba(34, 197, 94, 0.2);
+    letter-spacing: 0.6px;
+    background: rgba(16, 185, 129, 0.2);
     color: var(--accent-work);
   }
   .phase-tag.rest {
@@ -161,20 +163,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 8px 0;
+    padding: 6px 0;
   }
   svg#poseCanvas {
     width: 100%;
-    max-width: 460px;
-    height: clamp(190px, 28vw, 300px);
+    max-width: 500px;
+    height: clamp(230px, 32vw, 340px);
+    overflow: visible;
   }
   .cue-banner {
-    background: rgba(34, 197, 94, 0.14);
-    border: 1px solid rgba(34, 197, 94, 0.28);
-    color: #86efac;
-    font-size: clamp(14px, 1.4vw, 16.5px);
+    background: rgba(14, 165, 233, 0.13);
+    border: 1px solid rgba(14, 165, 233, 0.28);
+    color: #bae6fd;
+    font-size: clamp(14px, 1.4vw, 16px);
     font-weight: 700;
-    padding: 10px 14px;
+    padding: 11px 14px;
     border-radius: 12px;
     text-align: center;
   }
@@ -197,7 +200,7 @@
   }
   .step-sub {
     font-size: 13px;
-    color: var(--accent);
+    color: var(--accent-soft);
     font-weight: 700;
     margin-bottom: 4px;
   }
@@ -277,8 +280,8 @@
     transform: scale(0.97);
   }
   .btn-start {
-    background: var(--accent-work);
-    color: #052e16;
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    color: #fff;
     font-size: 16.5px;
   }
   .btn-start.running {
@@ -286,7 +289,7 @@
     color: #451a03;
   }
   .btn-sub {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.07);
     color: var(--text);
   }
   .routine-panel {
@@ -334,7 +337,7 @@
     color: var(--text);
   }
   .routine-item.active {
-    background: rgba(56, 189, 248, 0.18);
+    background: rgba(14, 165, 233, 0.18);
     color: var(--text);
     font-weight: 700;
   }
@@ -345,7 +348,6 @@
     line-height: 1.4;
   }
 
-  /* Tablet & Mobile Responsive Layout */
   @media (max-width: 860px) {
     .main-grid {
       grid-template-columns: 1fr;
@@ -371,7 +373,7 @@
 <div class="dashboard">
   <div class="top-bar">
     <div class="title-area">
-      <div class="app-title">저충격 공복 홈트 페이스메이커</div>
+      <div class="app-title">모던 애슬레저 홈트 페이스메이커</div>
       <span class="badge" id="setDisplay">1 / 3 세트</span>
     </div>
     <div class="top-actions">
@@ -383,25 +385,67 @@
   </div>
 
   <div class="main-grid">
-    <!-- Left / Top: Visual Pose Animation -->
+    <!-- Left / Top: Modern Athleisure Shaded Fitness Trainer -->
     <div class="stage-card">
       <div class="stage-header">
-        <div class="pose-label" id="poseLabel">동작 자세 가이드</div>
+        <div class="pose-label" id="poseLabel">코치 폼 가이드</div>
         <div class="phase-tag" id="phaseTag">READY</div>
       </div>
 
       <div class="svg-wrapper">
-        <svg id="poseCanvas" viewBox="0 0 240 170"></svg>
+        <svg id="poseCanvas" viewBox="0 0 260 185">
+          <defs>
+            <!-- 3D Skin Shading Gradient -->
+            <linearGradient id="skinLight" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffebd9"/>
+              <stop offset="55%" stop-color="#f3c19e"/>
+              <stop offset="100%" stop-color="#d89670"/>
+            </linearGradient>
+            <linearGradient id="skinShadow" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#dfa27e"/>
+              <stop offset="100%" stop-color="#b57450"/>
+            </linearGradient>
+            <!-- Sleek Wavy / High-Ponytail Hair Gradient -->
+            <linearGradient id="hairSilk" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#47332d"/>
+              <stop offset="50%" stop-color="#261916"/>
+              <stop offset="100%" stop-color="#120b09"/>
+            </linearGradient>
+            <!-- Modern Athleisure Crop Top (Ivory / Light Slate Performance Fabric) -->
+            <linearGradient id="topAthleisure" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#e2e8f0"/>
+              <stop offset="100%" stop-color="#94a3b8"/>
+            </linearGradient>
+            <!-- High-Waist Sculpt Leggings (Deep Midnight Navy with 3D Seam Highlight) -->
+            <linearGradient id="leggingsSculpt" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0f172a"/>
+              <stop offset="45%" stop-color="#1e293b"/>
+              <stop offset="100%" stop-color="#090d16"/>
+            </linearGradient>
+            <linearGradient id="leggingsFar" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#090d16"/>
+              <stop offset="100%" stop-color="#162033"/>
+            </linearGradient>
+            <!-- Studio Spotlight Glow -->
+            <radialGradient id="studioSpot" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(14,165,233,0.3)"/>
+              <stop offset="65%" stop-color="rgba(14,165,233,0.08)"/>
+              <stop offset="100%" stop-color="rgba(14,165,233,0)"/>
+            </radialGradient>
+          </defs>
+          <g id="sceneLayer"></g>
+        </svg>
       </div>
 
-      <div class="cue-banner" id="cueBanner">목록에서 동작을 선택하면 자세를 미리 볼 수 있습니다</div>
+      <div class="cue-banner" id="cueBanner">모던 애슬레저 코치와 함께 시작해 볼까요? 목록을 클릭하면 자세를 미리 볼 수 있습니다.</div>
     </div>
 
     <!-- Right / Bottom: Counter, Controls & Routine List -->
     <div class="control-card">
       <div class="ex-info-box">
         <div class="step-sub" id="stepDisplay">운동 준비 완료</div>
-        <div class="exercise-name" id="exName">홈트 자세 페이스메이커</div>
+        <div class="exercise-name" id="exName">홈트 폼 페이스메이커</div>
         <div class="exercise-desc" id="exDesc">'운동 시작'을 누르면 5초 준비 카운트다운 후 자동으로 루틴이 시작됩니다.</div>
       </div>
 
@@ -510,149 +554,250 @@
 
     if (id === "squat") {
       const stand = {
-        head: [120, 32], neck: [120, 46], shoulder: [120, 52],
-        hip: [120, 92], knee: [120, 124], ankle: [120, 152], foot: [134, 152],
-        elbow: [125, 76], hand: [134, 92]
+        head: [130, 34], neck: [130, 49], shoulder: [130, 57],
+        waist: [129, 82], hip: [127, 98], knee: [130, 132], ankle: [130, 164], foot: [146, 166],
+        elbow: [135, 83], hand: [144, 100], headTilt: 0
       };
       const down = {
-        head: [130, 62], neck: [126, 74], shoulder: [124, 80],
-        hip: [94, 112], knee: [132, 118], ankle: [120, 152], foot: [134, 152],
-        elbow: [144, 84], hand: [164, 82]
+        head: [142, 65], neck: [138, 79], shoulder: [135, 87],
+        waist: [116, 106], hip: [100, 120], knee: [145, 127], ankle: [130, 164], foot: [146, 166],
+        elbow: [158, 92], hand: [182, 90], headTilt: 5
       };
       return {
         pose: lerpPose(stand, down, s),
-        cue: s > 0.5 ? "엉덩이 뒤로 빼기! 무릎 발끝 주의" : "뒤꿈치로 바닥을 밀며 일어나기",
-        prop: null
+        cue: s > 0.5 ? "힙을 뒤로 빼면서 고관절 접기 · 무릎 각도 유지" : "뒤꿈치로 지면을 밀어 올리며 코어 조이기",
+        prop: null,
+        bounce: s
       };
     }
 
     if (id === "pushup") {
       const top = {
-        head: [148, 42], neck: [140, 52], shoulder: [134, 58],
-        hip: [96, 102], knee: [72, 128], ankle: [48, 152], foot: [58, 152],
-        elbow: [152, 72], hand: [170, 82]
+        head: [158, 45], neck: [150, 57], shoulder: [144, 65],
+        waist: [122, 90], hip: [104, 108], knee: [80, 136], ankle: [54, 164], foot: [66, 166],
+        elbow: [164, 80], hand: [182, 90], headTilt: 18
       };
       const bottom = {
-        head: [166, 62], neck: [156, 70], shoulder: [150, 76],
-        hip: [104, 112], knee: [76, 132], ankle: [48, 152], foot: [58, 152],
-        elbow: [142, 92], hand: [170, 82]
+        head: [176, 65], neck: [166, 75], shoulder: [160, 83],
+        waist: [134, 103], hip: [112, 118], knee: [84, 140], ankle: [54, 164], foot: [66, 166],
+        elbow: [154, 100], hand: [182, 90], headTilt: 24
       };
       return {
         pose: lerpPose(top, bottom, s),
-        cue: s > 0.5 ? "가슴을 식탁/벽 쪽으로 천천히 내리기" : "허리가 처지지 않게 일직선으로 밀기",
-        prop: "table"
+        cue: s > 0.5 ? "팔꿈치를 45도로 접으며 가슴을 천천히 내리기" : "복부 긴장을 풀지 않고 매끄럽게 밀어 올리기",
+        prop: "table",
+        bounce: s
       };
     }
 
     if (id === "burpee") {
       const reachUp = {
-        head: [120, 34], neck: [120, 48], shoulder: [120, 54],
-        hip: [120, 94], knee: [120, 124], ankle: [120, 152], foot: [132, 152],
-        elbow: [122, 32], hand: [124, 12]
+        head: [130, 36], neck: [130, 52], shoulder: [130, 60],
+        waist: [129, 84], hip: [128, 100], knee: [130, 132], ankle: [130, 164], foot: [145, 166],
+        elbow: [133, 36], hand: [135, 14], headTilt: -5
       };
       const crouch = {
-        head: [142, 94], neck: [134, 102], shoulder: [130, 108],
-        hip: [96, 122], knee: [126, 132], ankle: [120, 152], foot: [132, 152],
-        elbow: [144, 130], hand: [152, 152]
+        head: [152, 100], neck: [144, 110], shoulder: [140, 118],
+        waist: [120, 126], hip: [104, 130], knee: [136, 140], ankle: [130, 164], foot: [145, 166],
+        elbow: [154, 140], hand: [162, 164], headTilt: 22
       };
       const plank = {
-        head: [166, 114], neck: [156, 120], shoulder: [148, 124],
-        hip: [104, 132], knee: [72, 142], ankle: [42, 152], foot: [42, 144],
-        elbow: [150, 138], hand: [152, 152]
+        head: [178, 120], neck: [168, 128], shoulder: [160, 133],
+        waist: [134, 138], hip: [112, 141], knee: [80, 151], ankle: [48, 164], foot: [48, 155],
+        elbow: [162, 148], hand: [164, 164], headTilt: 30
       };
 
       if (phase < 0.25) {
-        return { pose: lerpPose(reachUp, crouch, phase / 0.25), cue: "1단계: 무릎 굽혀 손 바닥 짚기", prop: null };
+        const t = phase / 0.25;
+        return { pose: lerpPose(reachUp, crouch, t), cue: "1단계: 부드럽게 앉아 양손 바닥 터치", prop: null, bounce: t };
       } else if (phase < 0.55) {
-        return { pose: lerpPose(crouch, plank, (phase - 0.25) / 0.30), cue: "2단계: 점프 없이 한 발씩 뒤로 뻗기!", prop: null };
+        const t = (phase - 0.25) / 0.30;
+        return { pose: lerpPose(crouch, plank, t), cue: "2단계: 충격 없이 한 발씩 뒤로 뻗어 플랭크 자세", prop: null, bounce: 1 - t };
       } else if (phase < 0.80) {
-        return { pose: lerpPose(plank, crouch, (phase - 0.55) / 0.25), cue: "3단계: 한 발씩 앞으로 당기기", prop: null };
+        const t = (phase - 0.55) / 0.25;
+        return { pose: lerpPose(plank, crouch, t), cue: "3단계: 한 발씩 스쿼트 위치로 당겨오기", prop: null, bounce: t };
       } else {
-        return { pose: lerpPose(crouch, reachUp, (phase - 0.80) / 0.20), cue: "4단계: 허리 펴고 일어나 만세!", prop: null };
+        const t = (phase - 0.80) / 0.20;
+        return { pose: lerpPose(crouch, reachUp, t), cue: "4단계: 척추를 곧게 펴며 일어나 오버헤드 리치", prop: null, bounce: 1 - t };
       }
     }
 
     if (id === "birddog") {
       const base = {
-        head: [164, 92], neck: [152, 98], shoulder: [144, 102],
-        hip: [94, 102], knee: [94, 136], ankle: [74, 152], foot: [66, 152],
-        elbow: [144, 126], hand: [144, 152],
-        altHand: [144, 152], altFoot: [66, 152]
+        head: [176, 98], neck: [164, 106], shoulder: [154, 112],
+        waist: [128, 113], hip: [102, 113], knee: [102, 147], ankle: [80, 164], foot: [70, 166],
+        elbow: [154, 137], hand: [154, 164],
+        altHand: [154, 164], altFoot: [70, 166], headTilt: 24
       };
       const extend = {
-        head: [166, 90], neck: [154, 96], shoulder: [144, 100],
-        hip: [94, 102], knee: [94, 136], ankle: [74, 152], foot: [66, 152],
-        elbow: [144, 126], hand: [144, 152],
-        altHand: [198, 94], altFoot: [36, 98]
+        head: [178, 96], neck: [166, 104], shoulder: [154, 110],
+        waist: [128, 112], hip: [102, 113], knee: [102, 147], ankle: [80, 164], foot: [70, 166],
+        elbow: [154, 137], hand: [154, 164],
+        altHand: [214, 102], altFoot: [38, 106], headTilt: 22
       };
       return {
         pose: lerpPose(base, extend, s),
-        cue: altSide ? "교대: 왼팔 · 오른다리 쭉 뻗기" : "교대: 오른팔 · 왼다리 쭉 뻗기",
-        prop: "birddog"
+        cue: altSide ? "좌우 교대: 왼팔과 오른다리를 수평으로 길게 뻗기" : "좌우 교대: 오른팔과 왼다리를 수평으로 길게 뻗기",
+        prop: "birddog",
+        bounce: s
       };
     }
 
     if (id === "plank") {
-      const b = Math.sin(phase * Math.PI * 2) * 2;
+      const b = Math.sin(phase * Math.PI * 2) * 1.8;
       return {
         pose: {
-          head: [172, 118 + b], neck: [160, 122 + b], shoulder: [150, 125 + b],
-          hip: [104, 132 + b * 0.7], knee: [72, 142], ankle: [42, 152], foot: [42, 144],
-          elbow: [152, 150], hand: [174, 152]
+          head: [184, 124 + b], neck: [172, 130 + b], shoulder: [160, 134 + b],
+          waist: [135, 138 + b * 0.85], hip: [112, 141 + b * 0.7], knee: [80, 151], ankle: [48, 164], foot: [48, 155],
+          elbow: [162, 162], hand: [186, 164], headTilt: 28
         },
-        cue: "허리가 아래로 꺾이지 않게 배에 힘 꽉 주기!",
-        prop: null
+        cue: "복부와 둔근에 힘을 모아 머리부터 발끝까지 일직선 유지",
+        prop: null,
+        bounce: 0.5 + b * 0.1
       };
     }
 
     const walkA = {
-      head: [120, 34], neck: [120, 48], shoulder: [120, 54],
-      hip: [120, 94], knee: [126, 122], ankle: [122, 152], foot: [134, 152],
-      elbow: [112, 74], hand: [124, 86],
-      altKnee: [112, 112], altFoot: [106, 138]
+      head: [130, 36], neck: [130, 52], shoulder: [130, 60],
+      waist: [129, 84], hip: [128, 100], knee: [136, 130], ankle: [132, 164], foot: [146, 166],
+      elbow: [120, 82], hand: [134, 95],
+      altKnee: [120, 120], altFoot: [114, 147], headTilt: -2
     };
     const walkB = {
-      head: [120, 32], neck: [120, 46], shoulder: [120, 52],
-      hip: [120, 92], knee: [114, 112], ankle: [110, 138], foot: [122, 138],
-      elbow: [128, 72], hand: [138, 82],
-      altKnee: [124, 124], altFoot: [134, 152]
+      head: [130, 34], neck: [130, 50], shoulder: [130, 58],
+      waist: [129, 82], hip: [128, 98], knee: [122, 120], ankle: [118, 147], foot: [132, 149],
+      elbow: [140, 80], hand: [152, 90],
+      altKnee: [134, 132], altFoot: [146, 166], headTilt: 2
     };
     return {
       pose: lerpPose(walkA, walkB, s),
-      cue: "호흡을 고르며 가볍게 제자리 걷기",
-      prop: "walk"
+      cue: "깊게 호흡을 고르며 가볍게 제자리 워킹으로 컨디션 조절",
+      prop: "walk",
+      bounce: s
     };
   }
 
-  function drawFigure(data, isRest) {
-    const svg = document.getElementById("poseCanvas");
+  function drawLimbSegment(x1, y1, x2, y2, r1, r2, fill) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len;
+    const ny = dx / len;
+    const p1x = x1 + nx * r1, p1y = y1 + ny * r1;
+    const p2x = x2 + nx * r2, p2y = y2 + ny * r2;
+    const p3x = x2 - nx * r2, p3y = y2 - ny * r2;
+    const p4x = x1 - nx * r1, p4y = y1 - ny * r1;
+    return `<path d="M ${p1x} ${p1y} L ${p2x} ${p2y} A ${r2} ${r2} 0 0 1 ${p3x} ${p3y} L ${p4x} ${p4y} A ${r1} ${r1} 0 0 1 ${p1x} ${p1y} Z" fill="${fill}"/>`;
+  }
+
+  function drawModernCoach(data, isRest) {
+    const layer = document.getElementById("sceneLayer");
     const p = data.pose;
-    const primary = isRest ? "#f59e0b" : "#22c55e";
-    const secondary = "#38bdf8";
+    const bounce = data.bounce || 0;
+    const topFill = isRest ? "#f59e0b" : "url(#topAthleisure)";
+    const accentColor = isRest ? "#fbbf24" : "#38bdf8";
 
-    let extraSvg = "";
-    extraSvg += `<line x1="16" y1="154" x2="224" y2="154" stroke="rgba(148,163,184,0.35)" stroke-width="3" stroke-linecap="round"/>`;
+    const headX = p.head[0];
+    const headY = p.head[1];
+    const tilt = p.headTilt || 0;
 
+    // Flowing high ponytail wave
+    const wave = Math.sin(bounce * Math.PI) * 10;
+    const ponyTipX = headX - 28 - tilt * 0.25;
+    const ponyTipY = headY + 18 + wave;
+    const ponyCtrl1X = headX - 22;
+    const ponyCtrl1Y = headY - 10 + wave * 0.35;
+    const ponyCtrl2X = headX - 16;
+    const ponyCtrl2Y = headY + 14 + wave * 0.6;
+
+    let svg = "";
+
+    // Studio floor spotlight & sleek dark fitness mat
+    svg += `<ellipse cx="130" cy="166" rx="115" ry="13" fill="url(#studioSpot)"/>`;
+    svg += `<rect x="22" y="163" width="216" height="5.5" rx="2.75" fill="rgba(15,23,42,0.9)" stroke="rgba(56,189,248,0.4)" stroke-width="1"/>`;
+
+    // Minimalist modern bench/table for incline pushup
     if (data.prop === "table") {
-      extraSvg += `<rect x="166" y="82" width="46" height="8" rx="4" fill="#64748b"/>`;
-      extraSvg += `<line x1="189" y1="90" x2="189" y2="154" stroke="#475569" stroke-width="6" stroke-linecap="round"/>`;
+      svg += `<rect x="178" y="90" width="50" height="8" rx="4" fill="#475569"/>`;
+      svg += `<rect x="180" y="91" width="46" height="2.5" rx="1.25" fill="#94a3b8"/>`;
+      svg += `<line x1="203" y1="98" x2="203" y2="165" stroke="#334155" stroke-width="6.5" stroke-linecap="round"/>`;
     }
 
+    // Far-side limbs (for bird-dog and walking) with natural knee/elbow articulation
     if (data.prop === "birddog") {
-      extraSvg += `<line x1="${p.shoulder[0]}" y1="${p.shoulder[1]}" x2="${p.altHand[0]}" y2="${p.altHand[1]}" stroke="${secondary}" stroke-width="7" stroke-linecap="round"/>`;
-      extraSvg += `<line x1="${p.hip[0]}" y1="${p.hip[1]}" x2="${p.altFoot[0]}" y2="${p.altFoot[1]}" stroke="${secondary}" stroke-width="8" stroke-linecap="round"/>`;
+      const midAltArmX = lerp(p.shoulder[0], p.altHand[0], 0.5);
+      const midAltArmY = lerp(p.shoulder[1], p.altHand[1], 0.5);
+      svg += drawLimbSegment(p.shoulder[0], p.shoulder[1], midAltArmX, midAltArmY, 3.6, 3.0, "url(#skinShadow)");
+      svg += drawLimbSegment(midAltArmX, midAltArmY, p.altHand[0], p.altHand[1], 2.9, 2.3, "url(#skinShadow)");
+      svg += `<circle cx="${p.altHand[0]}" cy="${p.altHand[1]}" r="3.2" fill="url(#skinShadow)"/>`;
+
+      const midAltLegX = lerp(p.hip[0], p.altFoot[0], 0.52);
+      const midAltLegY = lerp(p.hip[1], p.altFoot[1], 0.52);
+      svg += drawLimbSegment(p.hip[0], p.hip[1], midAltLegX, midAltLegY, 5.4, 4.1, "url(#leggingsFar)");
+      svg += drawLimbSegment(midAltLegX, midAltLegY, p.altFoot[0], p.altFoot[1], 3.9, 2.8, "url(#leggingsFar)");
+      svg += `<ellipse cx="${p.altFoot[0]-3}" cy="${p.altFoot[1]}" rx="6" ry="3.2" fill="#0284c7"/>`;
     } else if (data.prop === "walk") {
-      extraSvg += `<polyline points="${p.hip[0]},${p.hip[1]} ${p.altKnee[0]},${p.altKnee[1]} ${p.altFoot[0]},${p.altFoot[1]}" fill="none" stroke="rgba(148,163,184,0.55)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+      svg += drawLimbSegment(p.hip[0], p.hip[1], p.altKnee[0], p.altKnee[1], 5.4, 4.1, "url(#leggingsFar)");
+      svg += `<circle cx="${p.altKnee[0]}" cy="${p.altKnee[1]}" r="4.0" fill="url(#leggingsFar)"/>`;
+      svg += drawLimbSegment(p.altKnee[0], p.altKnee[1], p.altFoot[0], p.altFoot[1], 3.9, 2.8, "url(#leggingsFar)");
+      svg += `<ellipse cx="${p.altFoot[0]+4}" cy="${p.altFoot[1]}" rx="6.5" ry="3.4" fill="#0284c7"/>`;
     }
 
-    extraSvg += `<polyline points="${p.hip[0]},${p.hip[1]} ${p.knee[0]},${p.knee[1]} ${p.ankle[0]},${p.ankle[1]} ${p.foot[0]},${p.foot[1]}" fill="none" stroke="#e2e8f0" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>`;
-    extraSvg += `<line x1="${p.hip[0]}" y1="${p.hip[1]}" x2="${p.shoulder[0]}" y2="${p.shoulder[1]}" stroke="${primary}" stroke-width="11" stroke-linecap="round"/>`;
-    extraSvg += `<polyline points="${p.shoulder[0]},${p.shoulder[1]} ${p.elbow[0]},${p.elbow[1]} ${p.hand[0]},${p.hand[1]}" fill="none" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
-    extraSvg += `<circle cx="${p.head[0]}" cy="${p.head[1]}" r="11" fill="#f8fafc" stroke="${primary}" stroke-width="3"/>`;
-    extraSvg += `<circle cx="${p.knee[0]}" cy="${p.knee[1]}" r="3.5" fill="${secondary}"/>`;
-    extraSvg += `<circle cx="${p.hip[0]}" cy="${p.hip[1]}" r="3.5" fill="${secondary}"/>`;
+    // Flowing Ponytail (behind torso & head)
+    svg += `<path d="M ${headX - 8} ${headY - 5} C ${ponyCtrl1X} ${ponyCtrl1Y}, ${ponyTipX - 4} ${ponyTipY - 8}, ${ponyTipX} ${ponyTipY} C ${ponyTipX + 8} ${ponyTipY - 2}, ${ponyCtrl2X} ${ponyCtrl2Y}, ${headX - 7} ${headY + 2} Z" fill="url(#hairSilk)"/>`;
+    svg += `<circle cx="${headX - 9}" cy="${headY - 3}" r="3.2" fill="${accentColor}"/>`;
 
-    svg.innerHTML = extraSvg;
+    // Sculpted Near Leg with smooth knee joint cap
+    svg += drawLimbSegment(p.hip[0], p.hip[1], p.knee[0], p.knee[1], 6.0, 4.3, "url(#leggingsSculpt)");
+    svg += `<circle cx="${p.knee[0]}" cy="${p.knee[1]}" r="4.2" fill="url(#leggingsSculpt)"/>`;
+    svg += drawLimbSegment(p.knee[0], p.knee[1], p.ankle[0], p.ankle[1], 4.2, 2.9, "url(#leggingsSculpt)");
+    // Side athletic piping line on leggings
+    const stripeX1 = lerp(p.hip[0], p.knee[0], 0.16) - 2.2;
+    const stripeY1 = lerp(p.hip[1], p.knee[1], 0.16);
+    const stripeX2 = lerp(p.hip[0], p.knee[0], 0.84) - 1.5;
+    const stripeY2 = lerp(p.hip[1], p.knee[1], 0.84);
+    svg += `<line x1="${stripeX1}" y1="${stripeY1}" x2="${stripeX2}" y2="${stripeY2}" stroke="rgba(56,189,248,0.55)" stroke-width="1.4" stroke-linecap="round"/>`;
+    // Sleek Low-profile Athletic Trainer Shoe
+    svg += `<path d="M ${p.ankle[0]-4} ${p.ankle[1]+1.5} L ${p.foot[0]+3} ${p.foot[1]} Q ${p.foot[0]+6.5} ${p.foot[1]-4.2} ${p.ankle[0]+3.2} ${p.ankle[1]-3} Z" fill="#f8fafc" stroke="rgba(14,165,233,0.45)" stroke-width="0.8"/>`;
+    svg += `<line x1="${p.ankle[0]-4}" y1="${p.ankle[1]+1.8}" x2="${p.foot[0]+3}" y2="${p.foot[1]}" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round"/>`;
+
+    // Slender Neck
+    svg += drawLimbSegment(p.shoulder[0], p.shoulder[1], p.neck[0], p.neck[1], 3.3, 2.8, "url(#skinLight)");
+
+    // Anatomically Tapered Torso (High-waist leggings + toned midriff + athleisure crop top)
+    svg += drawLimbSegment(p.hip[0], p.hip[1], p.waist[0], p.waist[1], 6.4, 4.6, "url(#leggingsSculpt)");
+    const ribX = lerp(p.waist[0], p.shoulder[0], 0.34);
+    const ribY = lerp(p.waist[1], p.shoulder[1], 0.34);
+    svg += drawLimbSegment(p.waist[0], p.waist[1], ribX, ribY, 4.5, 4.9, "url(#skinLight)");
+    svg += drawLimbSegment(ribX, ribY, p.shoulder[0], p.shoulder[1], 5.1, 6.2, topFill);
+    // Subtle athletic seam line on crop top
+    svg += `<line x1="${ribX}" y1="${ribY}" x2="${p.shoulder[0]}" y2="${p.shoulder[1]}" stroke="rgba(14,165,233,0.35)" stroke-width="1.2" stroke-linecap="round"/>`;
+
+    // Modern Realistic-Proportioned Head Group
+    svg += `<g transform="translate(${headX}, ${headY}) rotate(${tilt})">`;
+    svg += `<path d="M -10 -7 C -13 1, -11 9, -5 11 C -1 11, 2 8, 2 4 L 2 -6 Z" fill="url(#hairSilk)"/>`;
+    svg += `<path d="M -8 -8 C -8 -13.5, 7.5 -13.5, 9.5 -5 C 10.2 -2, 11.6 0.2, 10.4 2.2 C 11.1 3.4, 10.6 4.6, 9.8 5.2 C 10.2 6.4, 9.2 7.8, 7.8 8.4 C 5.5 10.8, 1.5 11.6, -2.5 10.5 C -6.5 9.2, -8 4.5, -8 -8 Z" fill="url(#skinLight)"/>`;
+    svg += `<ellipse cx="4.2" cy="3.8" rx="2.8" ry="1.5" fill="rgba(244, 63, 94, 0.22)"/>`;
+    svg += `<path d="M 4.5 -2.2 Q 7.2 -3.6 9.2 -2.0 Q 7.2 -0.8 4.5 -2.2 Z" fill="#1e1b4b"/>`;
+    svg += `<circle cx="7.6" cy="-2.2" r="0.75" fill="#ffffff"/>`;
+    svg += `<path d="M 4.4 -4.5 Q 7.2 -5.8 9.6 -4.3" fill="none" stroke="#231613" stroke-width="1.15" stroke-linecap="round"/>`;
+    svg += `<path d="M 7.6 5.6 Q 9.2 6.3 10.1 5.4" fill="none" stroke="#be123c" stroke-width="1.3" stroke-linecap="round"/>`;
+    svg += `<path d="M -9 -6 C -8 -14.5, 7 -15.5, 10 -6.5 C 7.5 -8.5, 4 -7, 1 -4.5 C -1 -2.5, -3 1, -5.5 5.5 C -8.5 3, -9.5 -1.5, -9 -6 Z" fill="url(#hairSilk)"/>`;
+    svg += `</g>`;
+
+    // Tapered Front Arm with smooth elbow articulation
+    svg += drawLimbSegment(p.shoulder[0], p.shoulder[1], p.elbow[0], p.elbow[1], 3.8, 3.0, "url(#skinLight)");
+    svg += `<circle cx="${p.elbow[0]}" cy="${p.elbow[1]}" r="2.9" fill="url(#skinLight)"/>`;
+    svg += drawLimbSegment(p.elbow[0], p.elbow[1], p.hand[0], p.hand[1], 2.9, 2.2, "url(#skinLight)");
+    const capX = lerp(p.shoulder[0], p.elbow[0], 0.26);
+    const capY = lerp(p.shoulder[1], p.elbow[1], 0.26);
+    svg += drawLimbSegment(p.shoulder[0], p.shoulder[1], capX, capY, 4.3, 3.9, topFill);
+    const watchX = lerp(p.elbow[0], p.hand[0], 0.84);
+    const watchY = lerp(p.elbow[1], p.hand[1], 0.84);
+    svg += `<line x1="${watchX}" y1="${watchY}" x2="${p.hand[0]}" y2="${p.hand[1]}" stroke="#0284c7" stroke-width="5.2" stroke-linecap="round"/>`;
+    svg += `<circle cx="${p.hand[0]}" cy="${p.hand[1]}" r="3.3" fill="url(#skinLight)"/>`;
+
+    layer.innerHTML = svg;
 
     const cueEl = document.getElementById("cueBanner");
     cueEl.textContent = data.cue;
@@ -670,7 +815,7 @@
 
     const isRest = activeAnimId === "rest";
     const poseData = getPoseAtPhase(activeAnimId, phase, altSide);
-    drawFigure(poseData, isRest);
+    drawModernCoach(poseData, isRest);
 
     requestAnimationFrame(animateLoop);
   }
@@ -709,7 +854,7 @@
       phase: "시작 준비",
       isRest: true,
       name: "운동 시작 준비 (5초)",
-      desc: "첫 번째 동작(슬로우 스쿼트) 자세를 확인하며 준비하세요.",
+      desc: "첫 번째 동작(슬로우 스쿼트) 자세를 확인하며 준비해 주세요.",
       mode: "countdown",
       target: 5
     });
@@ -764,7 +909,7 @@
     const ex = exercises[idx];
     activeAnimId = ex.id;
     animStartTime = performance.now();
-    document.getElementById("poseLabel").textContent = "자세 미리보기 모드";
+    document.getElementById("poseLabel").textContent = "폼 미리보기 모드";
     document.getElementById("stepDisplay").textContent = "미리보기 선택됨";
     document.getElementById("exName").textContent = ex.name;
     document.getElementById("exDesc").textContent = ex.desc;
@@ -811,7 +956,7 @@
 
     document.getElementById("setDisplay").textContent = `${step.set} / ${TOTAL_SETS} 세트`;
     document.getElementById("stepDisplay").textContent = step.phase;
-    document.getElementById("poseLabel").textContent = step.isRest ? "다음 자세 가이드" : "실시간 자세 가이드";
+    document.getElementById("poseLabel").textContent = step.isRest ? "다음 자세 가이드" : "코치 실시간 폼";
     
     const tagEl = document.getElementById("phaseTag");
     tagEl.textContent = step.isRest ? "REST / READY" : "WORKOUT";
@@ -924,9 +1069,9 @@
     document.getElementById("startBtn").className = "ctrl-btn btn-start";
     document.getElementById("phaseTag").textContent = "READY";
     document.getElementById("phaseTag").className = "phase-tag";
-    document.getElementById("poseLabel").textContent = "동작 자세 가이드";
+    document.getElementById("poseLabel").textContent = "코치 폼 가이드";
     document.getElementById("stepDisplay").textContent = "운동 준비 완료";
-    document.getElementById("exName").textContent = "홈트 자세 페이스메이커";
+    document.getElementById("exName").textContent = "홈트 폼 페이스메이커";
     document.getElementById("exDesc").textContent = "'운동 시작'을 누르면 5초 준비 카운트다운 후 자동으로 루틴이 시작됩니다.";
     document.getElementById("counterNum").textContent = "READY";
     document.getElementById("counterNum").className = "counter-num";
