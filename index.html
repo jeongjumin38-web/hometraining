@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>모던 애슬레저 3D 홈트 페이스메이커 v12</title>
+<title>감자 홈트레이닝</title>
 <style>
   :root {
     --bg: #080a0f;
@@ -20,8 +20,9 @@
     --muted: #94a3b8;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: clamp(12px, 2.5vw, 28px); }
-  .dashboard { width: 100%; max-width: 1200px; background: var(--panel); border: 1px solid var(--border); border-radius: clamp(20px, 2.5vw, 28px); padding: clamp(16px, 2.5vw, 30px); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75); display: flex; flex-direction: column; gap: clamp(14px, 2vw, 22px); }
+  html, body { width: 100%; height: 100%; overflow-x: hidden; }
+  body { background-color: var(--bg); color: var(--text); min-height: 100dvh; display: flex; flex-direction: column; justify-content: stretch; align-items: stretch; padding: 0; }
+  .dashboard { width: 100%; max-width: none; min-height: 100dvh; flex: 1; background: var(--panel); border: none; border-radius: 0; padding: clamp(12px, 1.5vw, 24px); box-shadow: none; display: flex; flex-direction: column; gap: clamp(10px, 1.4vw, 18px); }
   .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: clamp(12px, 1.5vw, 18px); border-bottom: 1px solid var(--border); }
   .title-area { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .app-title { font-size: clamp(18px, 2vw, 22px); font-weight: 800; letter-spacing: -0.4px; }
@@ -31,8 +32,8 @@
   .shortcut-hint kbd { background: rgba(255, 255, 255, 0.12); padding: 2px 6px; border-radius: 4px; color: var(--text); font-family: monospace; font-size: 11.5px; }
   .btn-wake { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--muted); font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 10px; cursor: pointer; }
   .btn-wake.active { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7; }
-  .main-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(16px, 2.5vw, 28px); align-items: stretch; }
-  .stage-card { background: radial-gradient(circle at 50% 42%, rgba(14, 165, 233, 0.16) 0%, rgba(15, 23, 42, 0.65) 55%, var(--panel-inner) 100%); border: 1px solid var(--border); border-radius: 22px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between; min-height: 440px; position: relative; }
+  .main-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr); gap: clamp(12px, 1.8vw, 26px); align-items: stretch; }
+  .stage-card { background: radial-gradient(circle at 50% 42%, rgba(14, 165, 233, 0.16) 0%, rgba(15, 23, 42, 0.65) 55%, var(--panel-inner) 100%); border: 1px solid var(--border); border-radius: 20px; padding: clamp(12px, 1.4vw, 20px); display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(420px, 68dvh, 920px); position: relative; }
   .stage-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 2; flex-wrap: wrap; }
   .pose-label { background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); color: #7dd3fc; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 10px; }
   .view-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -40,7 +41,7 @@
   .view-btn:hover { color: var(--text); border-color: rgba(56, 189, 248, 0.4); }
   .phase-tag { padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: 0.6px; background: rgba(16, 185, 129, 0.2); color: var(--accent-work); }
   .phase-tag.rest { background: rgba(245, 158, 11, 0.2); color: var(--accent-rest); }
-  .canvas-wrapper { flex: 1; width: 100%; min-height: 360px; margin: 6px 0; position: relative; cursor: grab; touch-action: none; }
+  .canvas-wrapper { flex: 1; width: 100%; min-height: clamp(320px, 54dvh, 780px); margin: 8px 0; position: relative; cursor: grab; touch-action: none; }
   .canvas-wrapper:active { cursor: grabbing; }
   #threeCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 14px; }
   .loading-badge { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.4); color: #7dd3fc; font-size: 13px; font-weight: 700; padding: 10px 18px; border-radius: 12px; pointer-events: none; z-index: 3; }
@@ -73,7 +74,15 @@
   .routine-item:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
   .routine-item.active { background: rgba(14, 165, 233, 0.18); color: var(--text); font-weight: 700; }
   .footer-note { text-align: center; font-size: 11.5px; color: #64748b; line-height: 1.4; }
+  .dashboard:fullscreen, .dashboard:-webkit-full-screen { width: 100vw; height: 100dvh; max-width: none; border-radius: 0; padding: clamp(14px, 1.8vw, 28px); }
+  @media (min-width: 1400px) {
+    .app-title { font-size: clamp(22px, 1.8vw, 30px); }
+    .exercise-name { font-size: clamp(28px, 2.3vw, 40px); }
+    .counter-num { font-size: clamp(72px, 6.2vw, 118px); }
+    .cue-banner { font-size: clamp(16px, 1.35vw, 22px); padding: 14px 18px; }
+  }
   @media (max-width: 860px) {
+    .dashboard { min-height: auto; }
     .main-grid { grid-template-columns: 1fr; }
     .stage-card { min-height: 390px; }
     .shortcut-hint { display: none; }
@@ -86,31 +95,32 @@
 <div class="dashboard">
   <div class="top-bar">
     <div class="title-area">
-      <div class="app-title">모던 애슬레저 3D 홈트 페이스메이커 <span style="font-size:0.75em;color:#38bdf8;">v12</span></div>
+      <div class="app-title">감자 홈트레이닝</div>
       <span class="badge" id="setDisplay">1 / 3 세트</span>
     </div>
     <div class="top-actions">
       <button class="btn-wake active" id="soundBtn" onclick="toggleSound()">사운드: 켜짐</button>
       <button class="btn-wake active" id="ttsBtn" onclick="toggleTTS()">음성 안내: 켜짐</button>
       <button class="btn-wake" id="wakeBtn" onclick="toggleWakeLock()">화면 켜짐 유지: 꺼짐</button>
-      <div class="shortcut-hint">단축키: <kbd>Space</kbd> 시작/정지 · <kbd>→</kbd> 건너뛰기 · <kbd>R</kbd> 초기화</div>
+      <button class="btn-wake" id="fsBtn" onclick="toggleFullscreen()">TV 전체화면 (F)</button>
+      <div class="shortcut-hint">단축키: <kbd>Space</kbd> 시작/정지 · <kbd>→</kbd> 건너뛰기 · <kbd>R</kbd> 초기화 · <kbd>F</kbd> 전체화면</div>
     </div>
   </div>
 
   <div class="main-grid">
     <div class="stage-card">
       <div class="stage-header">
-        <div class="pose-label" id="poseLabel">내장 3D 코치 v12 · 흑인 모델</div>
+        <div class="pose-label" id="poseLabel">3D 감자 코치 · 통통 숏다리</div>
         <div class="view-controls">
           <button class="view-btn" onclick="setCameraView(0.65, 1.35)">쿼터뷰</button>
           <button class="view-btn" onclick="setCameraView(0, 1.3)">정면</button>
           <button class="view-btn" onclick="setCameraView(1.57, 1.25)">측면</button>
           <button class="view-btn" id="coachModeBtn" onclick="toggleCoachMode()">코치: 내장(고정)</button>
-          <select id="skinToneSelect" title="피부톤 선택" onchange="setSkinTone(this.value)" style="background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:600;cursor:pointer;">
-            <option value="ebony" selected>피부: 흑인 (에보니)</option>
-            <option value="mocha">피부: 다크 브라운</option>
-            <option value="tan">피부: 탄/올리브</option>
-            <option value="peach">피부: 라이트</option>
+          <select id="skinToneSelect" title="감자톤 선택" onchange="setSkinTone(this.value)" style="background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:600;cursor:pointer;">
+            <option value="ebony" selected>감자: 흙감자 (밴드: 앰버)</option>
+            <option value="mocha">감자: 구운감자 (밴드: 민트)</option>
+            <option value="tan">감자: 햇감자 (밴드: 스카이)</option>
+            <option value="peach">감자: 포슬감자 (밴드: 화이트)</option>
           </select>
         </div>
         <div class="phase-tag" id="phaseTag">READY</div>
@@ -122,7 +132,7 @@
         <div class="drag-hint">드래그하여 3D 각도 회전</div>
       </div>
 
-      <div class="cue-banner" id="cueBanner">3D 애슬레저 코치와 함께 시작해 볼까요? 목록을 클릭하면 자세를 미리 볼 수 있습니다.</div>
+      <div class="cue-banner" id="cueBanner">통통한 3D 감자 코치와 함께 시작해 볼까요? 목록을 클릭하면 자세를 미리 볼 수 있습니다.</div>
     </div>
 
     <div class="control-card">
@@ -203,10 +213,10 @@
   ];
 
   const SKIN_TONES = {
-    ebony: { skin: 0x3b2316, hair: 0x120d0b, top: 0xf8fafc, accent: 0x38bdf8 },
-    mocha: { skin: 0x6e4229, hair: 0x19110d, top: 0xf8fafc, accent: 0x38bdf8 },
-    tan:   { skin: 0xc68b59, hair: 0x1e1411, top: 0xf8fafc, accent: 0x38bdf8 },
-    peach: { skin: 0xf1c29b, hair: 0x1e1411, top: 0xf8fafc, accent: 0x38bdf8 }
+    ebony: { skin: 0x9c6b3f, hair: 0x4a2c18, top: 0xf59e0b, accent: 0x38bdf8 },
+    mocha: { skin: 0xb68150, hair: 0x5c3820, top: 0x10b981, accent: 0xfbbf24 },
+    tan:   { skin: 0xd4a36a, hair: 0x6b4423, top: 0x38bdf8, accent: 0xf472b6 },
+    peach: { skin: 0xe6be8a, hair: 0x7c532b, top: 0xf8fafc, accent: 0x38bdf8 }
   };
   let currentSkinTone = "ebony";
 
@@ -246,7 +256,19 @@
     currentSkinTone = tone;
     const preset = SKIN_TONES[tone];
     if (coach && coach.materials) {
-      coach.materials.skin.color.setHex(preset.skin);
+      if (coach.materials.potatoMap) {
+        coach.materials.potatoMap.dispose();
+        const nextMap = createPotatoSurfaceTexture(preset.skin, preset.hair);
+        coach.materials.potatoMap = nextMap;
+        coach.materials.skin.map = nextMap;
+        coach.materials.skin.needsUpdate = true;
+      } else {
+        coach.materials.skin.color.setHex(preset.skin);
+      }
+      if (coach.materials.limbSkin) {
+        coach.materials.limbSkin.color.setHex(preset.skin);
+        coach.materials.limbSkin.needsUpdate = true;
+      }
       coach.materials.hair.color.setHex(preset.hair);
       coach.materials.top.color.setHex(preset.top);
       coach.materials.shoe.color.setHex(preset.accent);
@@ -260,7 +282,7 @@
     const btn = document.getElementById("coachModeBtn");
     const lbl = document.getElementById("poseLabel");
     if (btn) btn.textContent = "코치: 내장(고정)";
-    if (lbl) lbl.textContent = "내장 3D 코치 v12 · 흑인 모델";
+    if (lbl) lbl.textContent = "3D 감자 코치 · 통통 숏다리";
   }
 
   function createLimb(radiusTop, radiusBottom, length, material) {
@@ -284,84 +306,263 @@
     return group;
   }
 
+  function createPotatoSurfaceTexture(baseHex, spotHex) {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+
+    const baseColor = "#" + baseHex.toString(16).padStart(6, "0");
+    const spotColor = "#" + spotHex.toString(16).padStart(6, "0");
+
+    ctx.fillStyle = baseColor;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    let seed = baseHex ^ spotHex;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    for (let i = 0; i < 420; i++) {
+      const x = rand() * c.width;
+      const y = rand() * c.height;
+      const r = 3 + rand() * 24;
+      ctx.globalAlpha = 0.04 + rand() * 0.08;
+      ctx.fillStyle = rand() > 0.45 ? spotColor : "#fffbeb";
+      ctx.beginPath();
+      ctx.ellipse(x, y, r * (0.7 + rand() * 0.7), r * (0.6 + rand() * 0.6), rand() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (let i = 0; i < 28; i++) {
+      const x = rand() * c.width;
+      const y = rand() * c.height;
+      const r = 4 + rand() * 9;
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath();
+      ctx.arc(x, y, r * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = spotColor;
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * 0.72, rand() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (let i = 0; i < 1600; i++) {
+      const x = rand() * c.width;
+      const y = rand() * c.height;
+      ctx.globalAlpha = 0.08 + rand() * 0.12;
+      ctx.fillStyle = rand() > 0.5 ? "#1c1917" : "#fef3c7";
+      ctx.fillRect(x, y, 1.5 + rand() * 2.5, 1.2);
+    }
+
+    ctx.globalAlpha = 1;
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function createPotatoBumpTexture(spotHex) {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+
+    let seed = (spotHex * 2654435761) >>> 0;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    ctx.fillStyle = "#888888";
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    for (let i = 0; i < 1800; i++) {
+      const v = Math.floor(95 + rand() * 85);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(rand() * c.width, rand() * c.height, 2 + rand() * 4, 2 + rand() * 4);
+    }
+
+    for (let i = 0; i < 32; i++) {
+      const x = rand() * c.width;
+      const y = rand() * c.height;
+      const r = 5 + rand() * 10;
+      const grad = ctx.createRadialGradient(x, y, 1, x, y, r * 1.4);
+      grad.addColorStop(0, "rgba(25,25,25,0.92)");
+      grad.addColorStop(0.65, "rgba(110,110,110,0.45)");
+      grad.addColorStop(1, "rgba(155,155,155,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
   function buildFallbackCoach() {
     const preset = SKIN_TONES[currentSkinTone] || SKIN_TONES.ebony;
-    const skinMat = new THREE.MeshStandardMaterial({ color: preset.skin, roughness: 0.58, metalness: 0.04 });
+    const potatoMap = createPotatoSurfaceTexture(preset.skin, preset.hair);
+    const potatoBump = createPotatoBumpTexture(preset.hair);
+
+    const skinMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: potatoMap,
+      bumpMap: potatoBump,
+      bumpScale: 0.022,
+      roughness: 0.88,
+      metalness: 0.02
+    });
+    const limbSkinMat = new THREE.MeshStandardMaterial({
+      color: preset.skin,
+      roughness: 0.58,
+      metalness: 0.02
+    });
     const topMat = new THREE.MeshStandardMaterial({ color: preset.top, roughness: 0.45 });
-    const leggingsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: preset.hair, roughness: 0.45 });
+    const leggingsMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      roughness: 0.68,
+      metalness: 0.04
+    });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.34, metalness: 0.14 });
     const shoeMat = new THREE.MeshStandardMaterial({ color: preset.accent, roughness: 0.4 });
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 });
+    const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const cheekMat = new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.6, transparent: true, opacity: 0.62 });
 
     const c = {};
     c.root = new THREE.Group();
     scene.add(c.root);
 
     c.pelvis = new THREE.Group();
-    c.pelvis.position.set(0, 0.94, 0);
+    c.pelvis.position.set(0, 0.56, 0);
     c.root.add(c.pelvis);
 
-    const hipMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.135, 0.16, 20), leggingsMat);
+    const hipMesh = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 20), leggingsMat);
+    hipMesh.scale.set(1.15, 0.65, 1.02);
     hipMesh.castShadow = true;
     c.pelvis.add(hipMesh);
 
     c.spine = new THREE.Group();
-    c.spine.position.set(0, 0.08, 0);
+    c.spine.position.set(0, 0.04, 0);
     c.pelvis.add(c.spine);
 
-    const waistMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.115, 0.14, 20), skinMat);
-    waistMesh.position.y = 0.07;
-    waistMesh.castShadow = true;
-    c.spine.add(waistMesh);
+    const potatoBody = new THREE.Mesh(new THREE.SphereGeometry(0.31, 32, 28), skinMat);
+    potatoBody.position.set(0, 0.22, 0.02);
+    potatoBody.scale.set(1.14, 1.2, 1.05);
+    potatoBody.castShadow = true;
+    potatoBody.receiveShadow = true;
+    c.spine.add(potatoBody);
 
-    const chestMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.112, 0.26, 20), topMat);
-    chestMesh.position.y = 0.26;
-    chestMesh.castShadow = true;
-    c.spine.add(chestMesh);
+    const lumpL = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 16), skinMat);
+    lumpL.position.set(-0.24, 0.16, 0.03);
+    lumpL.scale.set(1.0, 1.15, 0.9);
+    lumpL.castShadow = true;
+    c.spine.add(lumpL);
+
+    const lumpR = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 16), skinMat);
+    lumpR.position.set(0.25, 0.2, -0.02);
+    lumpR.scale.set(0.95, 1.1, 0.95);
+    lumpR.castShadow = true;
+    c.spine.add(lumpR);
+
+    const lumpBack = new THREE.Mesh(new THREE.SphereGeometry(0.19, 18, 16), skinMat);
+    lumpBack.position.set(0.02, 0.24, -0.22);
+    lumpBack.scale.set(1.15, 1.1, 0.85);
+    lumpBack.castShadow = true;
+    c.spine.add(lumpBack);
+
 
     c.headGroup = new THREE.Group();
-    c.headGroup.position.set(0, 0.43, 0);
+    c.headGroup.position.set(0, 0.43, 0.03);
     c.spine.add(c.headGroup);
 
-    const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.048, 0.08, 16), skinMat);
-    c.headGroup.add(neckMesh);
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.037, 14, 14), eyeMat);
+    eyeL.position.set(-0.095, 0.03, 0.27);
+    const glintL = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), shineMat);
+    glintL.position.set(0.012, 0.014, 0.032);
+    eyeL.add(glintL);
 
-    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 24), skinMat);
-    headMesh.position.y = 0.12;
-    headMesh.scale.set(0.92, 1.08, 0.98);
-    headMesh.castShadow = true;
-    c.headGroup.add(headMesh);
+    const eyeR = eyeL.clone();
+    eyeR.position.x = 0.095;
 
-    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
-    hairCap.position.set(0, 0.13, -0.01);
-    hairCap.rotation.x = -0.25;
-    c.headGroup.add(hairCap);
+    const browL = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.018, 0.02), hairMat);
+    browL.position.set(-0.095, 0.088, 0.265);
+    browL.rotation.z = 0.12;
+    const browR = browL.clone();
+    browR.position.x = 0.095;
+    browR.rotation.z = -0.12;
 
+    const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 12), cheekMat);
+    cheekL.scale.set(1.25, 0.68, 0.45);
+    cheekL.position.set(-0.155, -0.025, 0.245);
+    const cheekR = cheekL.clone();
+    cheekR.position.x = 0.155;
+
+    // 코 (입체 콧대 + 콧방울) & 입 (입술/미소) 표현
+    const noseMat = new THREE.MeshStandardMaterial({ color: preset.skin, roughness: 0.72, metalness: 0.02 });
+    const noseBridge = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.026, 0.065, 12), noseMat);
+    noseBridge.position.set(0, 0.018, 0.285);
+    noseBridge.rotation.x = 0.35;
+    noseBridge.castShadow = true;
+
+    const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 12), noseMat);
+    noseTip.position.set(0, -0.008, 0.305);
+    noseTip.scale.set(1.25, 0.88, 1.0);
+    noseTip.castShadow = true;
+
+    const nostrilMat = new THREE.MeshBasicMaterial({ color: 0x29180d });
+    const nostrilL = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 8, 8), nostrilMat);
+    nostrilL.position.set(-0.018, -0.016, 0.305);
+    const nostrilR = nostrilL.clone();
+    nostrilR.position.x = 0.018;
+
+    const lipMat = new THREE.MeshStandardMaterial({ color: 0xd9777f, roughness: 0.55 });
+    const mouthGroup = new THREE.Group();
+    mouthGroup.position.set(0, -0.062, 0.282);
+    const upperLip = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.009, 10, 18, Math.PI), lipMat);
+    upperLip.rotation.z = Math.PI;
+    upperLip.position.y = 0.006;
+    const smileCurve = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.008, 10, 18, Math.PI), eyeMat);
+    smileCurve.rotation.z = Math.PI;
+    smileCurve.position.y = -0.002;
+    mouthGroup.add(upperLip, smileCurve);
+
+    c.headGroup.add(eyeL, eyeR, browL, browR, cheekL, cheekR, noseBridge, noseTip, nostrilL, nostrilR, mouthGroup);
+
+    // 머리카락 제거 (눈썹은 유지, 뒷머리 애니메이션 참조용 더미 그룹만 유지)
     c.ponytail = new THREE.Group();
-    c.ponytail.position.set(0, 0.18, -0.105);
-    const ponyMesh = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.26, 16), hairMat);
-    ponyMesh.position.set(0, -0.11, -0.03);
-    ponyMesh.rotation.x = -0.35;
-    c.ponytail.add(ponyMesh);
+    c.ponytail.position.set(0, 0.06, -0.26);
     c.headGroup.add(c.ponytail);
 
     function buildArm(side) {
       const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.175, 0.36, 0);
+      shoulder.position.set(side * 0.32, 0.28, 0.02);
       c.spine.add(shoulder);
 
-      const upperArm = createLimb(0.044, 0.036, 0.26, skinMat);
+      const upperArm = createLimb(0.078, 0.07, 0.17, limbSkinMat);
       shoulder.add(upperArm);
 
       const elbow = new THREE.Group();
-      elbow.position.set(0, -0.26, 0);
+      elbow.position.set(0, -0.17, 0);
       upperArm.add(elbow);
 
-      const forearm = createLimb(0.035, 0.026, 0.24, skinMat);
+      const forearm = createLimb(0.066, 0.06, 0.14, limbSkinMat);
       elbow.add(forearm);
 
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 12), skinMat);
-      hand.position.y = -0.25;
-      forearm.add(hand);
+      const glove = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 14), shoeMat);
+      glove.position.y = -0.15;
+      glove.castShadow = true;
+      forearm.add(glove);
 
       return { shoulder, elbow };
     }
@@ -370,25 +571,25 @@
 
     function buildLeg(side) {
       const hip = new THREE.Group();
-      hip.position.set(side * 0.085, -0.06, 0);
+      hip.position.set(side * 0.145, -0.06, 0);
       c.pelvis.add(hip);
 
-      const thigh = createLimb(0.068, 0.052, 0.42, leggingsMat);
+      const thigh = createLimb(0.098, 0.09, 0.19, leggingsMat);
       hip.add(thigh);
 
       const knee = new THREE.Group();
-      knee.position.set(0, -0.42, 0);
+      knee.position.set(0, -0.19, 0);
       thigh.add(knee);
 
-      const shin = createLimb(0.050, 0.036, 0.41, leggingsMat);
+      const shin = createLimb(0.084, 0.078, 0.18, limbSkinMat);
       knee.add(shin);
 
       const foot = new THREE.Group();
-      foot.position.set(0, -0.42, 0);
+      foot.position.set(0, -0.18, 0);
       shin.add(foot);
 
-      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.045, 0.17), shoeMat);
-      shoe.position.set(0, -0.02, 0.04);
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.075, 0.23), shoeMat);
+      shoe.position.set(0, -0.035, 0.05);
       shoe.castShadow = true;
       foot.add(shoe);
 
@@ -396,7 +597,16 @@
     }
     c.leftLeg = buildLeg(-1);
     c.rightLeg = buildLeg(1);
-    c.materials = { skin: skinMat, top: topMat, leggings: leggingsMat, hair: hairMat, shoe: shoeMat };
+    c.materials = {
+      skin: skinMat,
+      limbSkin: limbSkinMat,
+      top: topMat,
+      leggings: leggingsMat,
+      hair: hairMat,
+      shoe: shoeMat,
+      potatoMap,
+      potatoBump
+    };
 
     return c;
   }
@@ -528,7 +738,7 @@
   function resetFallbackPose() {
     coach.root.position.set(0, 0, 0);
     coach.root.rotation.set(0, 0, 0);
-    coach.pelvis.position.set(0, 0.94, 0);
+    coach.pelvis.position.set(0, 0.56, 0);
     coach.pelvis.rotation.set(0, 0, 0);
     coach.spine.rotation.set(0, 0, 0);
     coach.headGroup.rotation.set(0, 0, 0);
@@ -557,7 +767,7 @@
     if (id === "march") {
       const liftL = Math.max(0, wave);
       const liftR = Math.max(0, -wave);
-      coach.pelvis.position.y = 0.94 + Math.abs(wave) * 0.02;
+      coach.pelvis.position.y = 0.56 + Math.abs(wave) * 0.025;
       coach.leftLeg.hip.rotation.x = -liftL * 1.15;
       coach.leftLeg.knee.rotation.x = liftL * 1.45;
       coach.rightLeg.hip.rotation.x = -liftR * 1.15;
@@ -584,7 +794,7 @@
       coach.rightArm.shoulder.rotation.z = 0.35;
       cue = "한쪽 무릎을 들어 바깥쪽으로 크게 원을 그리며 고관절을 풀어줍니다.";
     } else if (id === "squat") {
-      coach.pelvis.position.set(0, 0.94 - s * 0.36, -s * 0.16);
+      coach.pelvis.position.set(0, 0.56 - s * 0.18, -s * 0.08);
       coach.spine.rotation.x = s * 0.48;
       coach.headGroup.rotation.x = -s * 0.35;
       coach.leftLeg.hip.rotation.x = -s * 1.35;
@@ -599,7 +809,7 @@
     } else if (id === "pushup") {
       const baseTilt = 0.72;
       const dip = s * 0.26;
-      coach.pelvis.position.set(0, 0.72 - dip * 0.45, -0.18 + dip * 0.12);
+      coach.pelvis.position.set(0, 0.56 - dip * 0.2, -0.12 + dip * 0.08);
       coach.pelvis.rotation.x = baseTilt + dip;
       coach.headGroup.rotation.x = -0.45;
       coach.leftLeg.foot.rotation.x = -(baseTilt + dip);
@@ -662,7 +872,7 @@
         cue = "4단계: 허리를 곧게 펴며 일어나 양팔 위로 뻗기";
       }
     } else if (id === "birddog") {
-      coach.pelvis.position.set(0, 0.44, -0.22);
+      coach.pelvis.position.set(0, 0.36, -0.14);
       coach.pelvis.rotation.x = 1.52;
       coach.headGroup.rotation.x = -1.1;
       coach.leftLeg.hip.rotation.x = -1.52;
@@ -684,7 +894,7 @@
       }
     } else if (id === "plank") {
       const breath = Math.sin(phase * Math.PI * 2) * 0.012;
-      coach.pelvis.position.set(0, 0.25 + breath, -0.25);
+      coach.pelvis.position.set(0, 0.24 + breath, -0.16);
       coach.pelvis.rotation.x = 1.44;
       coach.headGroup.rotation.x = -1.0;
       coach.leftArm.shoulder.rotation.set(-1.35, 0, -0.15);
@@ -693,7 +903,7 @@
       coach.rightArm.elbow.rotation.x = -1.55;
       cue = "복부와 둔근에 힘을 모아 머리부터 발끝까지 일직선 유지";
     } else {
-      coach.pelvis.position.y = 0.94 + Math.abs(wave) * 0.015;
+      coach.pelvis.position.y = 0.56 + Math.abs(wave) * 0.02;
       coach.leftLeg.hip.rotation.x = -wave * 0.35;
       coach.leftLeg.knee.rotation.x = Math.max(0, wave) * 0.45;
       coach.rightLeg.hip.rotation.x = wave * 0.35;
@@ -703,7 +913,7 @@
       cue = "깊게 호흡을 고르며 가볍게 제자리 워킹으로 휴식하세요.";
     }
 
-    coach.ponytail.rotation.x = Math.sin(phase * Math.PI * 2) * 0.18;
+    if (coach.ponytail) coach.ponytail.rotation.x = Math.sin(phase * Math.PI * 2) * 0.18;
     const cueEl = document.getElementById("cueBanner");
     cueEl.textContent = cue;
     cueEl.className = (id === "rest") ? "cue-banner rest" : "cue-banner";
@@ -733,11 +943,12 @@
       coach.root.visible = true;
       applyFallbackPose(activeAnimId, phase, altSide);
       window.__lastFrameTime = now;
-      const radius = 3.25;
+      const aspect = camera.aspect || 1.6;
+      const radius = aspect > 1.85 ? 3.1 : 2.8;
       camera.position.x = Math.sin(camYaw) * radius;
       camera.position.z = Math.cos(camYaw) * radius;
       camera.position.y = camHeight + 0.05;
-      camera.lookAt(0, 0.74, 0.05);
+      camera.lookAt(0, 0.58, 0.02);
       renderer.render(scene, camera);
     } catch (err) {
       console.error("3D render error:", err);
@@ -903,7 +1114,7 @@
     const ex = exercises[idx];
     activeAnimId = ex.id;
     animStartTime = performance.now();
-    document.getElementById("poseLabel").textContent = "3D 미리보기 모드 · 흑인 모델";
+    document.getElementById("poseLabel").textContent = "3D 미리보기 모드 · 감자 코치";
     document.getElementById("stepDisplay").textContent = "미리보기 선택됨";
     document.getElementById("exName").textContent = ex.name;
     document.getElementById("exDesc").textContent = ex.desc;
@@ -1075,7 +1286,7 @@
     document.getElementById("startBtn").className = "ctrl-btn btn-start";
     document.getElementById("phaseTag").textContent = "READY";
     document.getElementById("phaseTag").className = "phase-tag";
-    document.getElementById("poseLabel").textContent = "내장 3D 코치 v12 · 흑인 모델";
+    document.getElementById("poseLabel").textContent = "3D 감자 코치 · 통통 숏다리";
     document.getElementById("stepDisplay").textContent = "운동 준비 완료";
     document.getElementById("exName").textContent = "홈트 폼 페이스메이커";
     document.getElementById("exDesc").textContent = "'운동 시작'을 누르면 워밍업부터 본운동 3세트까지 자동으로 진행됩니다.";
@@ -1102,8 +1313,34 @@
     } else if (e.code === "KeyR") {
       e.preventDefault();
       resetTimer();
+    } else if (e.code === "KeyF") {
+      e.preventDefault();
+      toggleFullscreen();
     }
   });
+
+  function toggleFullscreen() {
+    const el = document.querySelector(".dashboard") || document.documentElement;
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!fsEl) {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) req.call(el).catch(() => {});
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) exit.call(document).catch(() => {});
+    }
+  }
+
+  function updateFullscreenBtn() {
+    const btn = document.getElementById("fsBtn");
+    if (!btn) return;
+    const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    btn.textContent = active ? "전체화면 종료 (F)" : "TV 전체화면 (F)";
+    btn.classList.toggle("active", active);
+    if (window.syncCanvasSize) setTimeout(window.syncCanvasSize, 80);
+  }
+  document.addEventListener("fullscreenchange", updateFullscreenBtn);
+  document.addEventListener("webkitfullscreenchange", updateFullscreenBtn);
 
   function bootApp() {
     init3D();
