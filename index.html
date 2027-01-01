@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>모던 애슬레저 3D 홈트 페이스메이커</title>
+<title>모던 애슬레저 3D 홈트 페이스메이커 v12</title>
 <style>
   :root {
     --bg: #080a0f;
@@ -35,7 +35,7 @@
   .stage-card { background: radial-gradient(circle at 50% 42%, rgba(14, 165, 233, 0.16) 0%, rgba(15, 23, 42, 0.65) 55%, var(--panel-inner) 100%); border: 1px solid var(--border); border-radius: 22px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between; min-height: 440px; position: relative; }
   .stage-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 2; flex-wrap: wrap; }
   .pose-label { background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); color: #7dd3fc; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 10px; }
-  .view-controls { display: flex; gap: 6px; }
+  .view-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .view-btn { background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); color: var(--muted); font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 8px; cursor: pointer; }
   .view-btn:hover { color: var(--text); border-color: rgba(56, 189, 248, 0.4); }
   .phase-tag { padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: 0.6px; background: rgba(16, 185, 129, 0.2); color: var(--accent-work); }
@@ -86,7 +86,7 @@
 <div class="dashboard">
   <div class="top-bar">
     <div class="title-area">
-      <div class="app-title">모던 애슬레저 3D 홈트 페이스메이커</div>
+      <div class="app-title">모던 애슬레저 3D 홈트 페이스메이커 <span style="font-size:0.75em;color:#38bdf8;">v12</span></div>
       <span class="badge" id="setDisplay">1 / 3 세트</span>
     </div>
     <div class="top-actions">
@@ -100,18 +100,25 @@
   <div class="main-grid">
     <div class="stage-card">
       <div class="stage-header">
-        <div class="pose-label" id="poseLabel">3D 코치 폼 가이드</div>
+        <div class="pose-label" id="poseLabel">내장 3D 코치 v12 · 흑인 모델</div>
         <div class="view-controls">
           <button class="view-btn" onclick="setCameraView(0.65, 1.35)">쿼터뷰</button>
           <button class="view-btn" onclick="setCameraView(0, 1.3)">정면</button>
           <button class="view-btn" onclick="setCameraView(1.57, 1.25)">측면</button>
+          <button class="view-btn" id="coachModeBtn" onclick="toggleCoachMode()">코치: 내장(고정)</button>
+          <select id="skinToneSelect" title="피부톤 선택" onchange="setSkinTone(this.value)" style="background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:600;cursor:pointer;">
+            <option value="ebony" selected>피부: 흑인 (에보니)</option>
+            <option value="mocha">피부: 다크 브라운</option>
+            <option value="tan">피부: 탄/올리브</option>
+            <option value="peach">피부: 라이트</option>
+          </select>
         </div>
         <div class="phase-tag" id="phaseTag">READY</div>
       </div>
 
       <div class="canvas-wrapper" id="canvasWrapper">
         <canvas id="threeCanvas"></canvas>
-        <div class="loading-badge" id="loadingBadge">실사 3D 코치 모델 불러오는 중...</div>
+        <div class="loading-badge" id="loadingBadge">3D 코치 모델 불러오는 중...</div>
         <div class="drag-hint">드래그하여 3D 각도 회전</div>
       </div>
 
@@ -162,8 +169,29 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+(function() {
+  const urls = [
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
+    "https://unpkg.com/three@0.128.0/build/three.min.js"
+  ];
+  function loadNext(i) {
+    if (window.THREE) return;
+    if (i >= urls.length) {
+      window.__threeLoadFailed = true;
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = urls[i];
+    s.async = false;
+    s.onload = () => { window.__threeReady = true; };
+    s.onerror = () => loadNext(i + 1);
+    document.head.appendChild(s);
+  }
+  loadNext(0);
+})();
+</script>
 <script>
   const TOTAL_SETS = 3;
   const exercises = [
@@ -173,6 +201,14 @@
     { id: "birddog", name: "4. 버드독 (좌우 교대)", type: "reps", target: 14, desc: "네발기기 자세에서 오른팔·왼다리 / 왼팔·오른다리를 쭉 뻗습니다." },
     { id: "plank", name: "5. 플랭크 버티기", type: "time", target: 35, desc: "팔꿈치를 대고 머리부터 발끝까지 일직선으로 복부에 힘을 주고 버팁니다." }
   ];
+
+  const SKIN_TONES = {
+    ebony: { skin: 0x3b2316, hair: 0x120d0b, top: 0xf8fafc, accent: 0x38bdf8 },
+    mocha: { skin: 0x6e4229, hair: 0x19110d, top: 0xf8fafc, accent: 0x38bdf8 },
+    tan:   { skin: 0xc68b59, hair: 0x1e1411, top: 0xf8fafc, accent: 0x38bdf8 },
+    peach: { skin: 0xf1c29b, hair: 0x1e1411, top: 0xf8fafc, accent: 0x38bdf8 }
+  };
+  let currentSkinTone = "ebony";
 
   let sequence = [];
   let currentIndex = 0;
@@ -189,13 +225,11 @@
 
   let activeAnimId = "squat";
   let animStartTime = performance.now();
+  let coachMode = "builtin";
 
   let scene, camera, renderer;
+  let coach = null;
   let benchGroup;
-  let glbModel = null;
-  let glbBones = {};
-  let glbBaseRot = {};
-  let glbBasePos = {};
   let camYaw = 0.65;
   let camHeight = 1.35;
   let isDragging = false;
@@ -207,57 +241,234 @@
     camHeight = height;
   }
 
+  function setSkinTone(tone) {
+    if (!SKIN_TONES[tone]) return;
+    currentSkinTone = tone;
+    const preset = SKIN_TONES[tone];
+    if (coach && coach.materials) {
+      coach.materials.skin.color.setHex(preset.skin);
+      coach.materials.hair.color.setHex(preset.hair);
+      coach.materials.top.color.setHex(preset.top);
+      coach.materials.shoe.color.setHex(preset.accent);
+    }
+    const sel = document.getElementById("skinToneSelect");
+    if (sel && sel.value !== tone) sel.value = tone;
+  }
+
+  function toggleCoachMode() {
+    coachMode = "builtin";
+    const btn = document.getElementById("coachModeBtn");
+    const lbl = document.getElementById("poseLabel");
+    if (btn) btn.textContent = "코치: 내장(고정)";
+    if (lbl) lbl.textContent = "내장 3D 코치 v12 · 흑인 모델";
+  }
+
+  function createLimb(radiusTop, radiusBottom, length, material) {
+    const group = new THREE.Group();
+    const geo = new THREE.CylinderGeometry(radiusTop, radiusBottom, length, 20);
+    geo.translate(0, -length / 2, 0);
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    const jointGeo = new THREE.SphereGeometry(radiusTop * 1.02, 16, 16);
+    const joint = new THREE.Mesh(jointGeo, material);
+    joint.castShadow = true;
+
+    const endJointGeo = new THREE.SphereGeometry(radiusBottom * 1.02, 16, 16);
+    const endJoint = new THREE.Mesh(endJointGeo, material);
+    endJoint.position.y = -length;
+    endJoint.castShadow = true;
+
+    group.add(mesh, joint, endJoint);
+    return group;
+  }
+
+  function buildFallbackCoach() {
+    const preset = SKIN_TONES[currentSkinTone] || SKIN_TONES.ebony;
+    const skinMat = new THREE.MeshStandardMaterial({ color: preset.skin, roughness: 0.58, metalness: 0.04 });
+    const topMat = new THREE.MeshStandardMaterial({ color: preset.top, roughness: 0.45 });
+    const leggingsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: preset.hair, roughness: 0.45 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: preset.accent, roughness: 0.4 });
+
+    const c = {};
+    c.root = new THREE.Group();
+    scene.add(c.root);
+
+    c.pelvis = new THREE.Group();
+    c.pelvis.position.set(0, 0.94, 0);
+    c.root.add(c.pelvis);
+
+    const hipMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.135, 0.16, 20), leggingsMat);
+    hipMesh.castShadow = true;
+    c.pelvis.add(hipMesh);
+
+    c.spine = new THREE.Group();
+    c.spine.position.set(0, 0.08, 0);
+    c.pelvis.add(c.spine);
+
+    const waistMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.115, 0.14, 20), skinMat);
+    waistMesh.position.y = 0.07;
+    waistMesh.castShadow = true;
+    c.spine.add(waistMesh);
+
+    const chestMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.112, 0.26, 20), topMat);
+    chestMesh.position.y = 0.26;
+    chestMesh.castShadow = true;
+    c.spine.add(chestMesh);
+
+    c.headGroup = new THREE.Group();
+    c.headGroup.position.set(0, 0.43, 0);
+    c.spine.add(c.headGroup);
+
+    const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.048, 0.08, 16), skinMat);
+    c.headGroup.add(neckMesh);
+
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 24), skinMat);
+    headMesh.position.y = 0.12;
+    headMesh.scale.set(0.92, 1.08, 0.98);
+    headMesh.castShadow = true;
+    c.headGroup.add(headMesh);
+
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+    hairCap.position.set(0, 0.13, -0.01);
+    hairCap.rotation.x = -0.25;
+    c.headGroup.add(hairCap);
+
+    c.ponytail = new THREE.Group();
+    c.ponytail.position.set(0, 0.18, -0.105);
+    const ponyMesh = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.26, 16), hairMat);
+    ponyMesh.position.set(0, -0.11, -0.03);
+    ponyMesh.rotation.x = -0.35;
+    c.ponytail.add(ponyMesh);
+    c.headGroup.add(c.ponytail);
+
+    function buildArm(side) {
+      const shoulder = new THREE.Group();
+      shoulder.position.set(side * 0.175, 0.36, 0);
+      c.spine.add(shoulder);
+
+      const upperArm = createLimb(0.044, 0.036, 0.26, skinMat);
+      shoulder.add(upperArm);
+
+      const elbow = new THREE.Group();
+      elbow.position.set(0, -0.26, 0);
+      upperArm.add(elbow);
+
+      const forearm = createLimb(0.035, 0.026, 0.24, skinMat);
+      elbow.add(forearm);
+
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 12), skinMat);
+      hand.position.y = -0.25;
+      forearm.add(hand);
+
+      return { shoulder, elbow };
+    }
+    c.leftArm = buildArm(-1);
+    c.rightArm = buildArm(1);
+
+    function buildLeg(side) {
+      const hip = new THREE.Group();
+      hip.position.set(side * 0.085, -0.06, 0);
+      c.pelvis.add(hip);
+
+      const thigh = createLimb(0.068, 0.052, 0.42, leggingsMat);
+      hip.add(thigh);
+
+      const knee = new THREE.Group();
+      knee.position.set(0, -0.42, 0);
+      thigh.add(knee);
+
+      const shin = createLimb(0.050, 0.036, 0.41, leggingsMat);
+      knee.add(shin);
+
+      const foot = new THREE.Group();
+      foot.position.set(0, -0.42, 0);
+      shin.add(foot);
+
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.045, 0.17), shoeMat);
+      shoe.position.set(0, -0.02, 0.04);
+      shoe.castShadow = true;
+      foot.add(shoe);
+
+      return { hip, knee, foot };
+    }
+    c.leftLeg = buildLeg(-1);
+    c.rightLeg = buildLeg(1);
+    c.materials = { skin: skinMat, top: topMat, leggings: leggingsMat, hair: hairMat, shoe: shoeMat };
+
+    return c;
+  }
+
   function init3D() {
     const wrapper = document.getElementById("canvasWrapper");
     const canvas = document.getElementById("threeCanvas");
 
+    if (!window.THREE) {
+      const badge = document.getElementById("loadingBadge");
+      if (badge) {
+        badge.style.display = "block";
+        badge.textContent = "Three.js CDN을 불러오지 못했습니다. 네트워크/방화벽을 확인해 주세요.";
+      }
+      return;
+    }
     scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(38, wrapper.clientWidth / wrapper.clientHeight, 0.1, 100);
+    scene.background = new THREE.Color(0x0b1120);
+    const initW = Math.max(1, wrapper.clientWidth || 640);
+    const initH = Math.max(1, wrapper.clientHeight || 380);
+    camera = new THREE.PerspectiveCamera(38, initW / initH, 0.1, 100);
     camera.position.set(1.8, 1.35, 2.6);
 
-    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-    renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+    } catch (e) {
+      const badge = document.getElementById("loadingBadge");
+      if (badge) {
+        badge.style.display = "block";
+        badge.textContent = "WebGL을 초기화할 수 없습니다. 브라우저 하드웨어 가속을 확인해 주세요.";
+      }
+      return;
+    }
+    renderer.setSize(initW, initH, false);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputEncoding = THREE.sRGBEncoding;
 
-    const hemiLight = new THREE.HemisphereLight(0xfff5f5, 0x1e293b, 1.05);
+    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.95);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-    keyLight.position.set(2.4, 4.4, 3.2);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+    keyLight.position.set(2.5, 4.5, 3.0);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.width = 1024;
     keyLight.shadow.mapSize.height = 1024;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
-    rimLight.position.set(-2.5, 2.4, -2.4);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.7);
+    rimLight.position.set(-2.5, 2.5, -2.5);
     scene.add(rimLight);
 
     const mat = new THREE.Mesh(
-      new THREE.BoxGeometry(1.35, 0.03, 2.2),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.15 })
+      new THREE.BoxGeometry(1.15, 0.025, 2.3),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.75, metalness: 0.1 })
     );
-    mat.position.set(0, -0.015, 0.15);
+    mat.position.y = -0.0125;
     mat.receiveShadow = true;
     scene.add(mat);
 
-    const matEdge = new THREE.Mesh(
-      new THREE.BoxGeometry(1.38, 0.01, 2.23),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
-    );
-    matEdge.position.set(0, -0.025, 0.15);
-    scene.add(matEdge);
+    const grid = new THREE.GridHelper(3.2, 12, 0x38bdf8, 0x1e293b);
+    grid.position.y = 0.001;
+    scene.add(grid);
 
-    const borderGeo = new THREE.RingGeometry(0.88, 0.92, 48);
+    const borderGeo = new THREE.RingGeometry(0.95, 0.99, 48);
     borderGeo.rotateX(-Math.PI / 2);
     const ring = new THREE.Mesh(
       borderGeo,
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.5 })
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
     );
-    ring.position.set(0, 0.003, 0.15);
+    ring.position.y = 0.003;
     scene.add(ring);
 
     benchGroup = new THREE.Group();
@@ -279,60 +490,9 @@
     benchGroup.visible = false;
     scene.add(benchGroup);
 
-    const loader = new THREE.GLTFLoader();
-    const modelUrl = "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Michelle.glb";
-
-    loader.load(
-      modelUrl,
-      (gltf) => {
-        glbModel = gltf.scene;
-        glbModel.scale.setScalar(1.0);
-        glbModel.rotation.set(0, 0, 0);
-        glbModel.position.set(0, 0, 0);
-        glbModel.updateMatrixWorld(true);
-
-        glbModel.traverse((child) => {
-          if (child.isMesh) {
-            child.castShadow = true;
-            child.receiveShadow = true;
-          }
-          if (child.isBone) {
-            const n = child.name.replace(/^mixamorig:?/i, "").toLowerCase();
-            if (n === "hips") glbBones.hips = child;
-            else if (n === "spine") glbBones.spine = child;
-            else if (n === "spine1") glbBones.spine1 = child;
-            else if (n === "spine2") glbBones.spine2 = child;
-            else if (n === "neck") glbBones.neck = child;
-            else if (n === "head") glbBones.head = child;
-            else if (n === "leftarm") glbBones.leftArm = child;
-            else if (n === "leftforearm") glbBones.leftForeArm = child;
-            else if (n === "rightarm") glbBones.rightArm = child;
-            else if (n === "rightforearm") glbBones.rightForeArm = child;
-            else if (n === "leftupleg") glbBones.leftUpLeg = child;
-            else if (n === "leftleg") glbBones.leftLeg = child;
-            else if (n === "leftfoot") glbBones.leftFoot = child;
-            else if (n === "rightupleg") glbBones.rightUpLeg = child;
-            else if (n === "rightleg") glbBones.rightLeg = child;
-            else if (n === "rightfoot") glbBones.rightFoot = child;
-          }
-        });
-
-        Object.keys(glbBones).forEach((key) => {
-          glbBaseRot[key] = glbBones[key].rotation.clone();
-          glbBasePos[key] = glbBones[key].position.clone();
-        });
-        glbBasePos.root = glbModel.position.clone();
-
-        scene.add(glbModel);
-        const badge = document.getElementById("loadingBadge");
-        if (badge) badge.style.display = "none";
-      },
-      undefined,
-      () => {
-        const badge = document.getElementById("loadingBadge");
-        if (badge) badge.textContent = "모델 로드 지연 · 네트워크 연결을 확인해 주세요";
-      }
-    );
+    coach = buildFallbackCoach();
+    const badge = document.getElementById("loadingBadge");
+    if (badge) badge.style.display = "none";
 
     wrapper.addEventListener("pointerdown", (e) => {
       isDragging = true;
@@ -354,7 +514,8 @@
       const w = wrapper.clientWidth;
       const h = wrapper.clientHeight;
       if (!w || !h) return;
-      if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) {
+      const pr = renderer.getPixelRatio();
+      if (canvas.width !== Math.floor(w * pr) || canvas.height !== Math.floor(h * pr)) {
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
@@ -363,230 +524,193 @@
     new ResizeObserver(window.syncCanvasSize).observe(wrapper);
     window.syncCanvasSize();
   }
-  function resetGlbPose() {
-    if (!glbModel || !glbBasePos.root) return;
-    glbModel.position.copy(glbBasePos.root);
-    glbModel.rotation.set(0, 0, 0);
-    Object.keys(glbBones).forEach((key) => {
-      if (glbBaseRot[key]) glbBones[key].rotation.copy(glbBaseRot[key]);
-      if (glbBasePos[key]) glbBones[key].position.copy(glbBasePos[key]);
+
+  function resetFallbackPose() {
+    coach.root.position.set(0, 0, 0);
+    coach.root.rotation.set(0, 0, 0);
+    coach.pelvis.position.set(0, 0.94, 0);
+    coach.pelvis.rotation.set(0, 0, 0);
+    coach.spine.rotation.set(0, 0, 0);
+    coach.headGroup.rotation.set(0, 0, 0);
+    coach.ponytail.rotation.set(0, 0, 0);
+
+    [coach.leftArm, coach.rightArm].forEach((arm, idx) => {
+      const s = idx === 0 ? -1 : 1;
+      arm.shoulder.rotation.set(0, 0, s * 0.12);
+      arm.elbow.rotation.set(-0.15, 0, 0);
     });
-    if (glbBones.leftArm) glbBones.leftArm.rotation.z += 1.25;
-    if (glbBones.rightArm) glbBones.rightArm.rotation.z -= 1.25;
+
+    [coach.leftLeg, coach.rightLeg].forEach((leg) => {
+      leg.hip.rotation.set(0, 0, 0);
+      leg.knee.rotation.set(0, 0, 0);
+      leg.foot.rotation.set(0, 0, 0);
+    });
   }
 
-  function applyGlbPose(id, phase, altSide) {
+  function applyFallbackPose(id, phase, altSide) {
+    resetFallbackPose();
     const s = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
     const wave = Math.sin(phase * Math.PI * 2);
     benchGroup.visible = (id === "pushup");
     let cue = "";
 
     if (id === "march") {
-      cue = "허리를 세우고 무릎을 번갈아 들어 올리며 팔을 앞뒤로 흔드세요.";
-    } else if (id === "armcircles") {
-      cue = "양팔을 어깨 높이로 벌리고 크게 원을 그리며 회전하세요.";
-    } else if (id === "hipcircles") {
-      cue = "한쪽 무릎을 들어 바깥쪽으로 크게 원을 그리며 고관절을 풀어줍니다.";
-    } else if (id === "squat") {
-      cue = s > 0.5 ? "힙을 뒤로 빼며 천천히 앉기 · 무릎과 발끝 방향 일치" : "발뒤꿈치로 바닥을 밀며 코어에 힘을 주고 일어나기";
-    } else if (id === "pushup") {
-      cue = s > 0.5 ? "몸통을 일직선으로 유지하며 가슴을 벤치 쪽으로 내리기" : "팔꿈치를 펴며 매끄럽게 밀어 올리기";
-    } else if (id === "burpee") {
-      if (phase < 0.25) cue = "1단계: 무릎을 굽혀 앉으며 양손을 바닥에 짚기";
-      else if (phase < 0.55) cue = "2단계: 한 발씩 뒤로 뻗어 플랭크 자세 만들기";
-      else if (phase < 0.80) cue = "3단계: 양발을 손 쪽으로 당겨 스쿼트 자세 복귀";
-      else cue = "4단계: 허리를 곧게 펴며 일어나 양팔 위로 뻗기";
-    } else if (id === "birddog") {
-      cue = !altSide
-        ? "좌우 교대: 오른팔과 왼다리를 지면과 수평이 되게 길게 뻗기"
-        : "좌우 교대: 왼팔과 오른다리를 지면과 수평이 되게 길게 뻗기";
-    } else if (id === "plank") {
-      cue = "복부와 둔근에 힘을 모아 머리부터 발끝까지 일직선 유지";
-    } else {
-      cue = "깊게 호흡을 고르며 가볍게 제자리 워킹으로 휴식하세요.";
-    }
-
-    const cueEl = document.getElementById("cueBanner");
-    cueEl.textContent = cue;
-    cueEl.className = (id === "rest") ? "cue-banner rest" : "cue-banner";
-
-    if (!glbModel || !glbBones.hips) return;
-    resetGlbPose();
-
-    const b = glbBones;
-    if (id === "march") {
       const liftL = Math.max(0, wave);
       const liftR = Math.max(0, -wave);
-      glbModel.position.y = glbBasePos.root.y + Math.abs(wave) * 0.02;
-      if (b.leftUpLeg) b.leftUpLeg.rotation.x -= liftL * 1.1;
-      if (b.leftLeg) b.leftLeg.rotation.x += liftL * 1.4;
-      if (b.rightUpLeg) b.rightUpLeg.rotation.x -= liftR * 1.1;
-      if (b.rightLeg) b.rightLeg.rotation.x += liftR * 1.4;
-      if (b.leftArm) b.leftArm.rotation.x -= wave * 0.65;
-      if (b.leftForeArm) b.leftForeArm.rotation.z -= 0.6;
-      if (b.rightArm) b.rightArm.rotation.x += wave * 0.65;
-      if (b.rightForeArm) b.rightForeArm.rotation.z += 0.6;
+      coach.pelvis.position.y = 0.94 + Math.abs(wave) * 0.02;
+      coach.leftLeg.hip.rotation.x = -liftL * 1.15;
+      coach.leftLeg.knee.rotation.x = liftL * 1.45;
+      coach.rightLeg.hip.rotation.x = -liftR * 1.15;
+      coach.rightLeg.knee.rotation.x = liftR * 1.45;
+      coach.leftArm.shoulder.rotation.x = -wave * 0.75;
+      coach.leftArm.elbow.rotation.x = -0.7;
+      coach.rightArm.shoulder.rotation.x = wave * 0.75;
+      coach.rightArm.elbow.rotation.x = -0.7;
+      cue = "허리를 세우고 무릎을 번갈아 들어 올리며 팔을 앞뒤로 흔드세요.";
     } else if (id === "armcircles") {
       const a = phase * Math.PI * 2;
-      if (b.leftArm) {
-        b.leftArm.rotation.z = glbBaseRot.leftArm.z + Math.cos(a) * 0.25;
-        b.leftArm.rotation.x += Math.sin(a) * 0.5;
-      }
-      if (b.rightArm) {
-        b.rightArm.rotation.z = glbBaseRot.rightArm.z - Math.cos(a) * 0.25;
-        b.rightArm.rotation.x += Math.sin(a) * 0.5;
-      }
+      coach.leftArm.shoulder.rotation.set(Math.sin(a) * 0.45, 0, -1.45 + Math.cos(a) * 0.25);
+      coach.rightArm.shoulder.rotation.set(Math.sin(a) * 0.45, 0, 1.45 - Math.cos(a) * 0.25);
+      cue = "양팔을 어깨 높이로 벌리고 크게 원을 그리며 회전하세요.";
     } else if (id === "hipcircles") {
       const a = phase * Math.PI * 2;
+      const activeLeg = altSide ? coach.leftLeg : coach.rightLeg;
+      const sideSign = altSide ? -1 : 1;
       const lift = (1 - Math.cos(a)) * 0.5;
-      if (!altSide) {
-        if (b.rightUpLeg) {
-          b.rightUpLeg.rotation.x -= lift * 1.05;
-          b.rightUpLeg.rotation.z -= Math.sin(a) * 0.5;
-        }
-        if (b.rightLeg) b.rightLeg.rotation.x += lift * 1.35;
-      } else {
-        if (b.leftUpLeg) {
-          b.leftUpLeg.rotation.x -= lift * 1.05;
-          b.leftUpLeg.rotation.z += Math.sin(a) * 0.5;
-        }
-        if (b.leftLeg) b.leftLeg.rotation.x += lift * 1.35;
-      }
+      activeLeg.hip.rotation.x = -lift * 1.1;
+      activeLeg.hip.rotation.z = sideSign * Math.sin(a) * 0.55;
+      activeLeg.knee.rotation.x = lift * 1.4;
+      coach.leftArm.shoulder.rotation.z = -0.35;
+      coach.rightArm.shoulder.rotation.z = 0.35;
+      cue = "한쪽 무릎을 들어 바깥쪽으로 크게 원을 그리며 고관절을 풀어줍니다.";
     } else if (id === "squat") {
-      glbModel.position.y = glbBasePos.root.y - s * 0.34;
-      glbModel.position.z = glbBasePos.root.z - s * 0.14;
-      if (b.spine) b.spine.rotation.x += s * 0.35;
-      if (b.head) b.head.rotation.x -= s * 0.28;
-      if (b.leftUpLeg) b.leftUpLeg.rotation.x -= s * 1.25;
-      if (b.leftLeg) b.leftLeg.rotation.x += s * 1.55;
-      if (b.leftFoot) b.leftFoot.rotation.x -= s * 0.3;
-      if (b.rightUpLeg) b.rightUpLeg.rotation.x -= s * 1.25;
-      if (b.rightLeg) b.rightLeg.rotation.x += s * 1.55;
-      if (b.rightFoot) b.rightFoot.rotation.x -= s * 0.3;
-      if (b.leftArm) {
-        b.leftArm.rotation.z = glbBaseRot.leftArm.z + 1.25 * (1 - s);
-        b.leftArm.rotation.x -= s * 1.35;
-      }
-      if (b.rightArm) {
-        b.rightArm.rotation.z = glbBaseRot.rightArm.z - 1.25 * (1 - s);
-        b.rightArm.rotation.x -= s * 1.35;
-      }
+      coach.pelvis.position.set(0, 0.94 - s * 0.36, -s * 0.16);
+      coach.spine.rotation.x = s * 0.48;
+      coach.headGroup.rotation.x = -s * 0.35;
+      coach.leftLeg.hip.rotation.x = -s * 1.35;
+      coach.leftLeg.knee.rotation.x = s * 1.65;
+      coach.leftLeg.foot.rotation.x = -s * 0.3;
+      coach.rightLeg.hip.rotation.x = -s * 1.35;
+      coach.rightLeg.knee.rotation.x = s * 1.65;
+      coach.rightLeg.foot.rotation.x = -s * 0.3;
+      coach.leftArm.shoulder.rotation.set(-s * 1.35, 0, -0.12);
+      coach.rightArm.shoulder.rotation.set(-s * 1.35, 0, 0.12);
+      cue = s > 0.5 ? "힙을 뒤로 빼며 천천히 앉기 · 무릎과 발끝 방향 일치" : "발뒤꿈치로 바닥을 밀며 코어에 힘을 주고 일어나기";
     } else if (id === "pushup") {
-      const dip = s * 0.24;
-      glbModel.position.set(0, 0.22 - dip * 0.25, -0.55);
-      glbModel.rotation.x = 0.72 + dip;
-      if (b.head) b.head.rotation.x -= 0.45;
-      if (b.leftArm) {
-        b.leftArm.rotation.z = glbBaseRot.leftArm.z + 0.9;
-        b.leftArm.rotation.x -= 1.35 - s * 0.45;
-      }
-      if (b.leftForeArm) b.leftForeArm.rotation.z -= s * 1.1;
-      if (b.rightArm) {
-        b.rightArm.rotation.z = glbBaseRot.rightArm.z - 0.9;
-        b.rightArm.rotation.x -= 1.35 - s * 0.45;
-      }
-      if (b.rightForeArm) b.rightForeArm.rotation.z += s * 1.1;
+      const baseTilt = 0.72;
+      const dip = s * 0.26;
+      coach.pelvis.position.set(0, 0.72 - dip * 0.45, -0.18 + dip * 0.12);
+      coach.pelvis.rotation.x = baseTilt + dip;
+      coach.headGroup.rotation.x = -0.45;
+      coach.leftLeg.foot.rotation.x = -(baseTilt + dip);
+      coach.rightLeg.foot.rotation.x = -(baseTilt + dip);
+      coach.leftArm.shoulder.rotation.set(-1.35 + s * 0.55, 0, -0.25 - s * 0.25);
+      coach.leftArm.elbow.rotation.x = -0.15 - s * 1.15;
+      coach.rightArm.shoulder.rotation.set(-1.35 + s * 0.55, 0, 0.25 + s * 0.25);
+      coach.rightArm.elbow.rotation.x = -0.15 - s * 1.15;
+      cue = s > 0.5 ? "몸통을 일직선으로 유지하며 가슴을 벤치 쪽으로 내리기" : "팔꿈치를 펴며 매끄럽게 밀어 올리기";
     } else if (id === "burpee") {
       let t = 0;
       if (phase < 0.25) {
         t = phase / 0.25;
-        glbModel.position.y = glbBasePos.root.y - t * 0.46;
-        if (b.spine) b.spine.rotation.x += t * 0.55;
-        if (b.leftUpLeg) b.leftUpLeg.rotation.x -= t * 1.5;
-        if (b.leftLeg) b.leftLeg.rotation.x += t * 1.95;
-        if (b.rightUpLeg) b.rightUpLeg.rotation.x -= t * 1.5;
-        if (b.rightLeg) b.rightLeg.rotation.x += t * 1.95;
-        if (b.leftArm) b.leftArm.rotation.x -= 2.6 * (1 - t) + 0.7 * t;
-        if (b.rightArm) b.rightArm.rotation.x -= 2.6 * (1 - t) + 0.7 * t;
+        coach.pelvis.position.set(0, 0.94 - t * 0.52, -t * 0.1);
+        coach.spine.rotation.x = t * 0.65;
+        coach.leftLeg.hip.rotation.x = -t * 1.65;
+        coach.leftLeg.knee.rotation.x = t * 2.1;
+        coach.rightLeg.hip.rotation.x = -t * 1.65;
+        coach.rightLeg.knee.rotation.x = t * 2.1;
+        coach.leftArm.shoulder.rotation.x = -2.8 * (1 - t) - 0.7 * t;
+        coach.rightArm.shoulder.rotation.x = -2.8 * (1 - t) - 0.7 * t;
+        cue = "1단계: 무릎을 굽혀 앉으며 양손을 바닥에 짚기";
       } else if (phase < 0.55) {
         t = (phase - 0.25) / 0.30;
-        glbModel.position.set(0, 0.48 - t * 0.22, -0.1 - t * 0.35);
-        glbModel.rotation.x = t * 1.38;
-        if (b.leftArm) b.leftArm.rotation.x -= 0.7 + t * 0.75;
-        if (b.rightArm) b.rightArm.rotation.x -= 0.7 + t * 0.75;
-        if (b.head) b.head.rotation.x -= 0.75;
+        coach.pelvis.position.set(0, 0.42 - t * 0.18, -0.1 - t * 0.15);
+        coach.pelvis.rotation.x = 0.65 + t * 0.78;
+        coach.spine.rotation.x = 0.65 * (1 - t);
+        coach.leftLeg.hip.rotation.x = -1.65 * (1 - t);
+        coach.leftLeg.knee.rotation.x = 2.1 * (1 - t);
+        coach.rightLeg.hip.rotation.x = -1.65 * (1 - t);
+        coach.rightLeg.knee.rotation.x = 2.1 * (1 - t);
+        coach.leftArm.shoulder.rotation.x = -0.7 - t * 0.75;
+        coach.rightArm.shoulder.rotation.x = -0.7 - t * 0.75;
+        coach.headGroup.rotation.x = -0.8;
+        cue = "2단계: 한 발씩 뒤로 뻗어 플랭크 자세 만들기";
       } else if (phase < 0.80) {
         t = (phase - 0.55) / 0.25;
         const r = 1 - t;
-        glbModel.position.set(0, 0.48 - r * 0.22, -0.1 - r * 0.35);
-        glbModel.rotation.x = r * 1.38;
-        if (b.spine) b.spine.rotation.x += t * 0.55;
-        if (b.leftUpLeg) b.leftUpLeg.rotation.x -= t * 1.5;
-        if (b.leftLeg) b.leftLeg.rotation.x += t * 1.95;
-        if (b.rightUpLeg) b.rightUpLeg.rotation.x -= t * 1.5;
-        if (b.rightLeg) b.rightLeg.rotation.x += t * 1.95;
-        if (b.leftArm) b.leftArm.rotation.x -= 0.7 + r * 0.75;
-        if (b.rightArm) b.rightArm.rotation.x -= 0.7 + r * 0.75;
+        coach.pelvis.position.set(0, 0.42 - r * 0.18, -0.1 - r * 0.15);
+        coach.pelvis.rotation.x = 0.65 + r * 0.78;
+        coach.spine.rotation.x = 0.65 * t;
+        coach.leftLeg.hip.rotation.x = -1.65 * t;
+        coach.leftLeg.knee.rotation.x = 2.1 * t;
+        coach.rightLeg.hip.rotation.x = -1.65 * t;
+        coach.rightLeg.knee.rotation.x = 2.1 * t;
+        coach.leftArm.shoulder.rotation.x = -0.7 - r * 0.75;
+        coach.rightArm.shoulder.rotation.x = -0.7 - r * 0.75;
+        cue = "3단계: 양발을 손 쪽으로 당겨 스쿼트 자세 복귀";
       } else {
         t = (phase - 0.80) / 0.20;
         const r = 1 - t;
-        glbModel.position.y = glbBasePos.root.y - r * 0.46;
-        if (b.spine) b.spine.rotation.x += r * 0.55;
-        if (b.leftUpLeg) b.leftUpLeg.rotation.x -= r * 1.5;
-        if (b.leftLeg) b.leftLeg.rotation.x += r * 1.95;
-        if (b.rightUpLeg) b.rightUpLeg.rotation.x -= r * 1.5;
-        if (b.rightLeg) b.rightLeg.rotation.x += r * 1.95;
-        if (b.leftArm) {
-          b.leftArm.rotation.z = glbBaseRot.leftArm.z + 1.25 * r;
-          b.leftArm.rotation.x -= 2.6 * t + 0.7 * r;
-        }
-        if (b.rightArm) {
-          b.rightArm.rotation.z = glbBaseRot.rightArm.z - 1.25 * r;
-          b.rightArm.rotation.x -= 2.6 * t + 0.7 * r;
-        }
+        coach.pelvis.position.set(0, 0.94 - r * 0.52, -r * 0.1);
+        coach.spine.rotation.x = r * 0.65;
+        coach.leftLeg.hip.rotation.x = -r * 1.65;
+        coach.leftLeg.knee.rotation.x = r * 2.1;
+        coach.rightLeg.hip.rotation.x = -r * 1.65;
+        coach.rightLeg.knee.rotation.x = r * 2.1;
+        coach.leftArm.shoulder.rotation.x = -2.8 * t - 0.7 * r;
+        coach.rightArm.shoulder.rotation.x = -2.8 * t - 0.7 * r;
+        cue = "4단계: 허리를 곧게 펴며 일어나 양팔 위로 뻗기";
       }
     } else if (id === "birddog") {
-      glbModel.position.set(0, 0.54, -0.45);
-      glbModel.rotation.x = 1.52;
-      if (b.head) b.head.rotation.x -= 1.05;
-      if (b.leftUpLeg) b.leftUpLeg.rotation.x -= 1.52;
-      if (b.leftLeg) b.leftLeg.rotation.x += 1.55;
-      if (b.rightUpLeg) b.rightUpLeg.rotation.x -= 1.52;
-      if (b.rightLeg) b.rightLeg.rotation.x += 1.55;
-      if (b.leftArm) {
-        b.leftArm.rotation.z = glbBaseRot.leftArm.z + 1.15;
-        b.leftArm.rotation.x -= 1.52;
-      }
-      if (b.rightArm) {
-        b.rightArm.rotation.z = glbBaseRot.rightArm.z - 1.15;
-        b.rightArm.rotation.x -= 1.52;
-      }
+      coach.pelvis.position.set(0, 0.44, -0.22);
+      coach.pelvis.rotation.x = 1.52;
+      coach.headGroup.rotation.x = -1.1;
+      coach.leftLeg.hip.rotation.x = -1.52;
+      coach.leftLeg.knee.rotation.x = 1.55;
+      coach.rightLeg.hip.rotation.x = -1.52;
+      coach.rightLeg.knee.rotation.x = 1.55;
+      coach.leftArm.shoulder.rotation.x = -1.52;
+      coach.rightArm.shoulder.rotation.x = -1.52;
       if (!altSide) {
-        if (b.rightArm) b.rightArm.rotation.x -= s * 1.52;
-        if (b.leftUpLeg) b.leftUpLeg.rotation.x += s * 1.52;
-        if (b.leftLeg) b.leftLeg.rotation.x *= (1 - s);
+        coach.rightArm.shoulder.rotation.x = -1.52 - s * 1.52;
+        coach.leftLeg.hip.rotation.x = -1.52 + s * 1.52;
+        coach.leftLeg.knee.rotation.x = 1.55 * (1 - s);
+        cue = "좌우 교대: 오른팔과 왼다리를 지면과 수평이 되게 길게 뻗기";
       } else {
-        if (b.leftArm) b.leftArm.rotation.x -= s * 1.52;
-        if (b.rightUpLeg) b.rightUpLeg.rotation.x += s * 1.52;
-        if (b.rightLeg) b.rightLeg.rotation.x *= (1 - s);
+        coach.leftArm.shoulder.rotation.x = -1.52 - s * 1.52;
+        coach.rightLeg.hip.rotation.x = -1.52 + s * 1.52;
+        coach.rightLeg.knee.rotation.x = 1.55 * (1 - s);
+        cue = "좌우 교대: 왼팔과 오른다리를 지면과 수평이 되게 길게 뻗기";
       }
     } else if (id === "plank") {
-      const breath = Math.sin(phase * Math.PI * 2) * 0.01;
-      glbModel.position.set(0, 0.26 + breath, -0.55);
-      glbModel.rotation.x = 1.44;
-      if (b.head) b.head.rotation.x -= 0.95;
-      if (b.leftArm) {
-        b.leftArm.rotation.z = glbBaseRot.leftArm.z + 1.1;
-        b.leftArm.rotation.x -= 1.35;
-      }
-      if (b.leftForeArm) b.leftForeArm.rotation.z -= 1.45;
-      if (b.rightArm) {
-        b.rightArm.rotation.z = glbBaseRot.rightArm.z - 1.1;
-        b.rightArm.rotation.x -= 1.35;
-      }
-      if (b.rightForeArm) b.rightForeArm.rotation.z += 1.45;
+      const breath = Math.sin(phase * Math.PI * 2) * 0.012;
+      coach.pelvis.position.set(0, 0.25 + breath, -0.25);
+      coach.pelvis.rotation.x = 1.44;
+      coach.headGroup.rotation.x = -1.0;
+      coach.leftArm.shoulder.rotation.set(-1.35, 0, -0.15);
+      coach.leftArm.elbow.rotation.x = -1.55;
+      coach.rightArm.shoulder.rotation.set(-1.35, 0, 0.15);
+      coach.rightArm.elbow.rotation.x = -1.55;
+      cue = "복부와 둔근에 힘을 모아 머리부터 발끝까지 일직선 유지";
     } else {
-      glbModel.position.y = glbBasePos.root.y + Math.abs(wave) * 0.012;
-      if (b.leftUpLeg) b.leftUpLeg.rotation.x -= wave * 0.32;
-      if (b.leftLeg) b.leftLeg.rotation.x += Math.max(0, wave) * 0.42;
-      if (b.rightUpLeg) b.rightUpLeg.rotation.x += wave * 0.32;
-      if (b.rightLeg) b.rightLeg.rotation.x += Math.max(0, -wave) * 0.42;
-      if (b.leftArm) b.leftArm.rotation.x += wave * 0.32;
-      if (b.rightArm) b.rightArm.rotation.x -= wave * 0.32;
+      coach.pelvis.position.y = 0.94 + Math.abs(wave) * 0.015;
+      coach.leftLeg.hip.rotation.x = -wave * 0.35;
+      coach.leftLeg.knee.rotation.x = Math.max(0, wave) * 0.45;
+      coach.rightLeg.hip.rotation.x = wave * 0.35;
+      coach.rightLeg.knee.rotation.x = Math.max(0, -wave) * 0.45;
+      coach.leftArm.shoulder.rotation.x = wave * 0.35;
+      coach.rightArm.shoulder.rotation.x = -wave * 0.35;
+      cue = "깊게 호흡을 고르며 가볍게 제자리 워킹으로 휴식하세요.";
     }
+
+    coach.ponytail.rotation.x = Math.sin(phase * Math.PI * 2) * 0.18;
+    const cueEl = document.getElementById("cueBanner");
+    cueEl.textContent = cue;
+    cueEl.className = (id === "rest") ? "cue-banner rest" : "cue-banner";
   }
 
   function animateLoop(now) {
+    if (!renderer || !scene || !camera) return;
     if (window.syncCanvasSize) window.syncCanvasSize();
     const cycleMs = activeAnimId === "burpee" ? Math.max(3200, repTempo * 1.35) :
                     activeAnimId === "plank" ? 3000 :
@@ -599,15 +723,25 @@
     const phase = (elapsed % cycleMs) / cycleMs;
     const altSide = Math.floor(elapsed / cycleMs) % 2 === 1;
 
-    applyGlbPose(activeAnimId, phase, altSide);
-
-    const radius = 2.85;
-    camera.position.x = Math.sin(camYaw) * radius;
-    camera.position.z = Math.cos(camYaw) * radius;
-    camera.position.y = camHeight + 0.05;
-    camera.lookAt(0, 0.82, 0.05);
-
-    renderer.render(scene, camera);
+    try {
+      if (!coach || !coach.root) {
+        coach = buildFallbackCoach();
+      }
+      if (coach.root.parent !== scene) {
+        scene.add(coach.root);
+      }
+      coach.root.visible = true;
+      applyFallbackPose(activeAnimId, phase, altSide);
+      window.__lastFrameTime = now;
+      const radius = 3.25;
+      camera.position.x = Math.sin(camYaw) * radius;
+      camera.position.z = Math.cos(camYaw) * radius;
+      camera.position.y = camHeight + 0.05;
+      camera.lookAt(0, 0.74, 0.05);
+      renderer.render(scene, camera);
+    } catch (err) {
+      console.error("3D render error:", err);
+    }
     requestAnimationFrame(animateLoop);
   }
 
@@ -673,21 +807,23 @@
   function announceStep(step, index) {
     if (!step || index === lastSpokenStep) return;
     lastSpokenStep = index;
+    const targetText = step.mode === "countup" ? `${step.target}회` : `${step.target}초`;
     if (step.isWarmup) {
-      speakKorean(`${step.name}입니다. ${step.target}초 진행합니다.`);
+      speakKorean(`${step.name}입니다. ${targetText} 진행합니다.`);
     } else if (step.name.includes("본운동 시작 준비")) {
-      speakKorean("워밍업이 끝났습니다. 첫 번째 동작은 슬로우 스쿼트입니다. 40초 진행합니다. 자세를 준비하세요.");
+      speakKorean("워밍업이 끝났습니다. 첫 번째 동작은 슬로우 스쿼트입니다. 12회 진행합니다. 자세를 준비하세요.");
     } else if (step.isTransition) {
       const nextExercise = exercises[step.exIdx];
       if (nextExercise) {
         const prefix = step.name.includes("세트 완료") ? `${step.set}세트가 끝났습니다. ` : "휴식하세요. ";
         const nextSetPrefix = step.name.includes("세트 완료") && step.set < TOTAL_SETS ? `다음은 ${step.set + 1}세트입니다. ` : "";
-        speakKorean(`${prefix}${nextSetPrefix}다음은 ${nextExercise.name.replace(/^\d+\.\s*/, "")}입니다. 40초 진행합니다.`);
+        const nextUnit = nextExercise.type === "reps" ? `${nextExercise.target}회` : `${nextExercise.target}초`;
+        speakKorean(`${prefix}${nextSetPrefix}다음은 ${nextExercise.name.replace(/^\d+\.\s*/, "")}입니다. ${nextUnit} 진행합니다.`);
       } else {
         speakKorean("운동이 모두 끝났습니다. 수고하셨습니다.");
       }
     } else if (!step.isRest) {
-      speakKorean(`다음은 ${step.name}입니다. ${step.target}초 진행합니다.`);
+      speakKorean(`다음은 ${step.name}입니다. ${targetText} 진행합니다.`);
     }
   }
 
@@ -743,7 +879,9 @@
       exercises.forEach((ex, idx) => {
         sequence.push({
           set: s, exIdx: idx, animId: ex.id, phase: `본운동 ${s}세트`, isRest: false,
-          name: ex.name, desc: ex.desc, mode: "countdown", target: 40
+          name: ex.name, desc: ex.desc,
+          mode: ex.type === "reps" ? "countup" : "countdown",
+          target: ex.target
         });
         sequence.push({
           set: s,
@@ -765,7 +903,7 @@
     const ex = exercises[idx];
     activeAnimId = ex.id;
     animStartTime = performance.now();
-    document.getElementById("poseLabel").textContent = "3D 미리보기 모드";
+    document.getElementById("poseLabel").textContent = "3D 미리보기 모드 · 흑인 모델";
     document.getElementById("stepDisplay").textContent = "미리보기 선택됨";
     document.getElementById("exName").textContent = ex.name;
     document.getElementById("exDesc").textContent = ex.desc;
@@ -826,10 +964,17 @@
     const numEl = document.getElementById("counterNum");
     numEl.className = step.isRest ? "counter-num rest" : "counter-num";
 
-    const remain = step.target - currentCount;
-    numEl.textContent = remain + "초";
-    document.getElementById("counterSub").textContent = step.isRest ? "남은 시간" : "남은 운동 시간";
-    const progress = (currentCount / step.target) * 100;
+    let progress = 0;
+    if (step.mode === "countup") {
+      numEl.textContent = currentCount + "회";
+      document.getElementById("counterSub").textContent = `목표 ${step.target}회`;
+      progress = (currentCount / step.target) * 100;
+    } else {
+      const remain = step.target - currentCount;
+      numEl.textContent = remain + "초";
+      document.getElementById("counterSub").textContent = step.isRest ? "남은 시간" : "남은 버티기 시간";
+      progress = (currentCount / step.target) * 100;
+    }
 
     document.getElementById("progressBar").style.width = `${Math.min(100, progress)}%`;
     document.getElementById("progressBar").style.background = step.isRest ? "var(--accent-rest)" : "var(--accent-work)";
@@ -843,22 +988,41 @@
       return;
     }
     const step = sequence[currentIndex];
+    const interval = step.mode === "countup"
+      ? (step.animId === "burpee" ? Math.max(3200, repTempo * 1.35) : repTempo)
+      : 1000;
+
     timerId = setTimeout(() => {
       if (!isRunning) return;
       currentCount++;
-      if (currentCount > step.target) {
-        currentIndex++;
-        currentCount = 0;
-        playBeep(880, 0.2, 'triangle');
-        updateDisplay();
-        scheduleNextTick();
+      if (step.mode === "countup") {
+        if (currentCount > step.target) {
+          currentIndex++;
+          currentCount = 0;
+          playBeep(880, 0.2, 'triangle');
+          updateDisplay();
+          scheduleNextTick();
+        } else {
+          playBeep(520, 0.1, 'sine', 0.28);
+          speakKorean(`${currentCount}`, false);
+          updateDisplay();
+          scheduleNextTick();
+        }
       } else {
-        const remain = step.target - currentCount;
-        if (remain <= 3 && remain > 0) playBeep(660, 0.1);
-        updateDisplay();
-        scheduleNextTick();
+        if (currentCount > step.target) {
+          currentIndex++;
+          currentCount = 0;
+          playBeep(880, 0.2, 'triangle');
+          updateDisplay();
+          scheduleNextTick();
+        } else {
+          const remain = step.target - currentCount;
+          if (remain <= 3 && remain > 0) playBeep(660, 0.1);
+          updateDisplay();
+          scheduleNextTick();
+        }
       }
-    }, 1000);
+    }, interval);
   }
 
   function toggleTimer() {
@@ -871,6 +1035,9 @@
       btn.className = "ctrl-btn btn-start running";
       if (wakeLock === null && "wakeLock" in navigator) toggleWakeLock();
       playBeep(660, 0.15);
+      if (sequence[currentIndex] && sequence[currentIndex].mode === "countup" && currentCount === 0) {
+        currentCount = 1;
+      }
       updateDisplay();
       scheduleNextTick();
     } else {
@@ -883,7 +1050,9 @@
   function skipStep() {
     clearTimeout(timerId);
     currentIndex++;
-    if (currentIndex < sequence.length) currentCount = 0;
+    if (currentIndex < sequence.length) {
+      currentCount = (isRunning && sequence[currentIndex].mode === "countup") ? 1 : 0;
+    }
     updateDisplay();
     if (isRunning) {
       playBeep(700, 0.12);
@@ -906,7 +1075,7 @@
     document.getElementById("startBtn").className = "ctrl-btn btn-start";
     document.getElementById("phaseTag").textContent = "READY";
     document.getElementById("phaseTag").className = "phase-tag";
-    document.getElementById("poseLabel").textContent = "3D 코치 폼 가이드";
+    document.getElementById("poseLabel").textContent = "내장 3D 코치 v12 · 흑인 모델";
     document.getElementById("stepDisplay").textContent = "운동 준비 완료";
     document.getElementById("exName").textContent = "홈트 폼 페이스메이커";
     document.getElementById("exDesc").textContent = "'운동 시작'을 누르면 워밍업부터 본운동 3세트까지 자동으로 진행됩니다.";
@@ -936,10 +1105,31 @@
     }
   });
 
-  init3D();
-  buildSequence();
-  renderRoutineList(0);
-  requestAnimationFrame(animateLoop);
+  function bootApp() {
+    init3D();
+    buildSequence();
+    renderRoutineList(0);
+    animStartTime = performance.now();
+    if (coach && coach.root) applyFallbackPose(activeAnimId, 0, false);
+    if (renderer && scene && camera) {
+      requestAnimationFrame(animateLoop);
+    }
+  }
+  if (window.THREE) {
+    bootApp();
+  } else {
+    let tries = 0;
+    const poll = setInterval(() => {
+      tries++;
+      if (window.THREE) {
+        clearInterval(poll);
+        bootApp();
+      } else if (tries > 40) {
+        clearInterval(poll);
+        bootApp();
+      }
+    }, 100);
+  }
 </script>
 </body>
 </html>
