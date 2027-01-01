@@ -280,7 +280,7 @@
     scene.add(benchGroup);
 
     const loader = new THREE.GLTFLoader();
-    const modelUrl = "./Michelle.glb";
+    const modelUrl = "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Michelle.glb";
 
     loader.load(
       modelUrl,
@@ -330,7 +330,7 @@
       undefined,
       () => {
         const badge = document.getElementById("loadingBadge");
-        if (badge) badge.textContent = "모델 로드 지연 · 같은 폴더에 Michelle.glb를 넣고 서버로 열어주세요";
+        if (badge) badge.textContent = "모델 로드 지연 · 네트워크 연결을 확인해 주세요";
       }
     );
 
@@ -363,6 +363,235 @@
     new ResizeObserver(window.syncCanvasSize).observe(wrapper);
     window.syncCanvasSize();
   }
+  function resetGlbPose() {
+    if (!glbModel || !glbBasePos.root) return;
+    glbModel.position.copy(glbBasePos.root);
+    glbModel.rotation.set(0, 0, 0);
+    Object.keys(glbBones).forEach((key) => {
+      if (glbBaseRot[key]) glbBones[key].rotation.copy(glbBaseRot[key]);
+      if (glbBasePos[key]) glbBones[key].position.copy(glbBasePos[key]);
+    });
+    if (glbBones.leftArm) glbBones.leftArm.rotation.z += 1.25;
+    if (glbBones.rightArm) glbBones.rightArm.rotation.z -= 1.25;
+  }
+
+  function applyGlbPose(id, phase, altSide) {
+    const s = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
+    const wave = Math.sin(phase * Math.PI * 2);
+    benchGroup.visible = (id === "pushup");
+    let cue = "";
+
+    if (id === "march") {
+      cue = "허리를 세우고 무릎을 번갈아 들어 올리며 팔을 앞뒤로 흔드세요.";
+    } else if (id === "armcircles") {
+      cue = "양팔을 어깨 높이로 벌리고 크게 원을 그리며 회전하세요.";
+    } else if (id === "hipcircles") {
+      cue = "한쪽 무릎을 들어 바깥쪽으로 크게 원을 그리며 고관절을 풀어줍니다.";
+    } else if (id === "squat") {
+      cue = s > 0.5 ? "힙을 뒤로 빼며 천천히 앉기 · 무릎과 발끝 방향 일치" : "발뒤꿈치로 바닥을 밀며 코어에 힘을 주고 일어나기";
+    } else if (id === "pushup") {
+      cue = s > 0.5 ? "몸통을 일직선으로 유지하며 가슴을 벤치 쪽으로 내리기" : "팔꿈치를 펴며 매끄럽게 밀어 올리기";
+    } else if (id === "burpee") {
+      if (phase < 0.25) cue = "1단계: 무릎을 굽혀 앉으며 양손을 바닥에 짚기";
+      else if (phase < 0.55) cue = "2단계: 한 발씩 뒤로 뻗어 플랭크 자세 만들기";
+      else if (phase < 0.80) cue = "3단계: 양발을 손 쪽으로 당겨 스쿼트 자세 복귀";
+      else cue = "4단계: 허리를 곧게 펴며 일어나 양팔 위로 뻗기";
+    } else if (id === "birddog") {
+      cue = !altSide
+        ? "좌우 교대: 오른팔과 왼다리를 지면과 수평이 되게 길게 뻗기"
+        : "좌우 교대: 왼팔과 오른다리를 지면과 수평이 되게 길게 뻗기";
+    } else if (id === "plank") {
+      cue = "복부와 둔근에 힘을 모아 머리부터 발끝까지 일직선 유지";
+    } else {
+      cue = "깊게 호흡을 고르며 가볍게 제자리 워킹으로 휴식하세요.";
+    }
+
+    const cueEl = document.getElementById("cueBanner");
+    cueEl.textContent = cue;
+    cueEl.className = (id === "rest") ? "cue-banner rest" : "cue-banner";
+
+    if (!glbModel || !glbBones.hips) return;
+    resetGlbPose();
+
+    const b = glbBones;
+    if (id === "march") {
+      const liftL = Math.max(0, wave);
+      const liftR = Math.max(0, -wave);
+      glbModel.position.y = glbBasePos.root.y + Math.abs(wave) * 0.02;
+      if (b.leftUpLeg) b.leftUpLeg.rotation.x -= liftL * 1.1;
+      if (b.leftLeg) b.leftLeg.rotation.x += liftL * 1.4;
+      if (b.rightUpLeg) b.rightUpLeg.rotation.x -= liftR * 1.1;
+      if (b.rightLeg) b.rightLeg.rotation.x += liftR * 1.4;
+      if (b.leftArm) b.leftArm.rotation.x -= wave * 0.65;
+      if (b.leftForeArm) b.leftForeArm.rotation.z -= 0.6;
+      if (b.rightArm) b.rightArm.rotation.x += wave * 0.65;
+      if (b.rightForeArm) b.rightForeArm.rotation.z += 0.6;
+    } else if (id === "armcircles") {
+      const a = phase * Math.PI * 2;
+      if (b.leftArm) {
+        b.leftArm.rotation.z = glbBaseRot.leftArm.z + Math.cos(a) * 0.25;
+        b.leftArm.rotation.x += Math.sin(a) * 0.5;
+      }
+      if (b.rightArm) {
+        b.rightArm.rotation.z = glbBaseRot.rightArm.z - Math.cos(a) * 0.25;
+        b.rightArm.rotation.x += Math.sin(a) * 0.5;
+      }
+    } else if (id === "hipcircles") {
+      const a = phase * Math.PI * 2;
+      const lift = (1 - Math.cos(a)) * 0.5;
+      if (!altSide) {
+        if (b.rightUpLeg) {
+          b.rightUpLeg.rotation.x -= lift * 1.05;
+          b.rightUpLeg.rotation.z -= Math.sin(a) * 0.5;
+        }
+        if (b.rightLeg) b.rightLeg.rotation.x += lift * 1.35;
+      } else {
+        if (b.leftUpLeg) {
+          b.leftUpLeg.rotation.x -= lift * 1.05;
+          b.leftUpLeg.rotation.z += Math.sin(a) * 0.5;
+        }
+        if (b.leftLeg) b.leftLeg.rotation.x += lift * 1.35;
+      }
+    } else if (id === "squat") {
+      glbModel.position.y = glbBasePos.root.y - s * 0.34;
+      glbModel.position.z = glbBasePos.root.z - s * 0.14;
+      if (b.spine) b.spine.rotation.x += s * 0.35;
+      if (b.head) b.head.rotation.x -= s * 0.28;
+      if (b.leftUpLeg) b.leftUpLeg.rotation.x -= s * 1.25;
+      if (b.leftLeg) b.leftLeg.rotation.x += s * 1.55;
+      if (b.leftFoot) b.leftFoot.rotation.x -= s * 0.3;
+      if (b.rightUpLeg) b.rightUpLeg.rotation.x -= s * 1.25;
+      if (b.rightLeg) b.rightLeg.rotation.x += s * 1.55;
+      if (b.rightFoot) b.rightFoot.rotation.x -= s * 0.3;
+      if (b.leftArm) {
+        b.leftArm.rotation.z = glbBaseRot.leftArm.z + 1.25 * (1 - s);
+        b.leftArm.rotation.x -= s * 1.35;
+      }
+      if (b.rightArm) {
+        b.rightArm.rotation.z = glbBaseRot.rightArm.z - 1.25 * (1 - s);
+        b.rightArm.rotation.x -= s * 1.35;
+      }
+    } else if (id === "pushup") {
+      const dip = s * 0.24;
+      glbModel.position.set(0, 0.22 - dip * 0.25, -0.55);
+      glbModel.rotation.x = 0.72 + dip;
+      if (b.head) b.head.rotation.x -= 0.45;
+      if (b.leftArm) {
+        b.leftArm.rotation.z = glbBaseRot.leftArm.z + 0.9;
+        b.leftArm.rotation.x -= 1.35 - s * 0.45;
+      }
+      if (b.leftForeArm) b.leftForeArm.rotation.z -= s * 1.1;
+      if (b.rightArm) {
+        b.rightArm.rotation.z = glbBaseRot.rightArm.z - 0.9;
+        b.rightArm.rotation.x -= 1.35 - s * 0.45;
+      }
+      if (b.rightForeArm) b.rightForeArm.rotation.z += s * 1.1;
+    } else if (id === "burpee") {
+      let t = 0;
+      if (phase < 0.25) {
+        t = phase / 0.25;
+        glbModel.position.y = glbBasePos.root.y - t * 0.46;
+        if (b.spine) b.spine.rotation.x += t * 0.55;
+        if (b.leftUpLeg) b.leftUpLeg.rotation.x -= t * 1.5;
+        if (b.leftLeg) b.leftLeg.rotation.x += t * 1.95;
+        if (b.rightUpLeg) b.rightUpLeg.rotation.x -= t * 1.5;
+        if (b.rightLeg) b.rightLeg.rotation.x += t * 1.95;
+        if (b.leftArm) b.leftArm.rotation.x -= 2.6 * (1 - t) + 0.7 * t;
+        if (b.rightArm) b.rightArm.rotation.x -= 2.6 * (1 - t) + 0.7 * t;
+      } else if (phase < 0.55) {
+        t = (phase - 0.25) / 0.30;
+        glbModel.position.set(0, 0.48 - t * 0.22, -0.1 - t * 0.35);
+        glbModel.rotation.x = t * 1.38;
+        if (b.leftArm) b.leftArm.rotation.x -= 0.7 + t * 0.75;
+        if (b.rightArm) b.rightArm.rotation.x -= 0.7 + t * 0.75;
+        if (b.head) b.head.rotation.x -= 0.75;
+      } else if (phase < 0.80) {
+        t = (phase - 0.55) / 0.25;
+        const r = 1 - t;
+        glbModel.position.set(0, 0.48 - r * 0.22, -0.1 - r * 0.35);
+        glbModel.rotation.x = r * 1.38;
+        if (b.spine) b.spine.rotation.x += t * 0.55;
+        if (b.leftUpLeg) b.leftUpLeg.rotation.x -= t * 1.5;
+        if (b.leftLeg) b.leftLeg.rotation.x += t * 1.95;
+        if (b.rightUpLeg) b.rightUpLeg.rotation.x -= t * 1.5;
+        if (b.rightLeg) b.rightLeg.rotation.x += t * 1.95;
+        if (b.leftArm) b.leftArm.rotation.x -= 0.7 + r * 0.75;
+        if (b.rightArm) b.rightArm.rotation.x -= 0.7 + r * 0.75;
+      } else {
+        t = (phase - 0.80) / 0.20;
+        const r = 1 - t;
+        glbModel.position.y = glbBasePos.root.y - r * 0.46;
+        if (b.spine) b.spine.rotation.x += r * 0.55;
+        if (b.leftUpLeg) b.leftUpLeg.rotation.x -= r * 1.5;
+        if (b.leftLeg) b.leftLeg.rotation.x += r * 1.95;
+        if (b.rightUpLeg) b.rightUpLeg.rotation.x -= r * 1.5;
+        if (b.rightLeg) b.rightLeg.rotation.x += r * 1.95;
+        if (b.leftArm) {
+          b.leftArm.rotation.z = glbBaseRot.leftArm.z + 1.25 * r;
+          b.leftArm.rotation.x -= 2.6 * t + 0.7 * r;
+        }
+        if (b.rightArm) {
+          b.rightArm.rotation.z = glbBaseRot.rightArm.z - 1.25 * r;
+          b.rightArm.rotation.x -= 2.6 * t + 0.7 * r;
+        }
+      }
+    } else if (id === "birddog") {
+      glbModel.position.set(0, 0.54, -0.45);
+      glbModel.rotation.x = 1.52;
+      if (b.head) b.head.rotation.x -= 1.05;
+      if (b.leftUpLeg) b.leftUpLeg.rotation.x -= 1.52;
+      if (b.leftLeg) b.leftLeg.rotation.x += 1.55;
+      if (b.rightUpLeg) b.rightUpLeg.rotation.x -= 1.52;
+      if (b.rightLeg) b.rightLeg.rotation.x += 1.55;
+      if (b.leftArm) {
+        b.leftArm.rotation.z = glbBaseRot.leftArm.z + 1.15;
+        b.leftArm.rotation.x -= 1.52;
+      }
+      if (b.rightArm) {
+        b.rightArm.rotation.z = glbBaseRot.rightArm.z - 1.15;
+        b.rightArm.rotation.x -= 1.52;
+      }
+      if (!altSide) {
+        if (b.rightArm) b.rightArm.rotation.x -= s * 1.52;
+        if (b.leftUpLeg) b.leftUpLeg.rotation.x += s * 1.52;
+        if (b.leftLeg) b.leftLeg.rotation.x *= (1 - s);
+      } else {
+        if (b.leftArm) b.leftArm.rotation.x -= s * 1.52;
+        if (b.rightUpLeg) b.rightUpLeg.rotation.x += s * 1.52;
+        if (b.rightLeg) b.rightLeg.rotation.x *= (1 - s);
+      }
+    } else if (id === "plank") {
+      const breath = Math.sin(phase * Math.PI * 2) * 0.01;
+      glbModel.position.set(0, 0.26 + breath, -0.55);
+      glbModel.rotation.x = 1.44;
+      if (b.head) b.head.rotation.x -= 0.95;
+      if (b.leftArm) {
+        b.leftArm.rotation.z = glbBaseRot.leftArm.z + 1.1;
+        b.leftArm.rotation.x -= 1.35;
+      }
+      if (b.leftForeArm) b.leftForeArm.rotation.z -= 1.45;
+      if (b.rightArm) {
+        b.rightArm.rotation.z = glbBaseRot.rightArm.z - 1.1;
+        b.rightArm.rotation.x -= 1.35;
+      }
+      if (b.rightForeArm) b.rightForeArm.rotation.z += 1.45;
+    } else {
+      glbModel.position.y = glbBasePos.root.y + Math.abs(wave) * 0.012;
+      if (b.leftUpLeg) b.leftUpLeg.rotation.x -= wave * 0.32;
+      if (b.leftLeg) b.leftLeg.rotation.x += Math.max(0, wave) * 0.42;
+      if (b.rightUpLeg) b.rightUpLeg.rotation.x += wave * 0.32;
+      if (b.rightLeg) b.rightLeg.rotation.x += Math.max(0, -wave) * 0.42;
+      if (b.leftArm) b.leftArm.rotation.x += wave * 0.32;
+      if (b.rightArm) b.rightArm.rotation.x -= wave * 0.32;
+    }
+  }
+
+  function animateLoop(now) {
+    if (window.syncCanvasSize) window.syncCanvasSize();
+    const cycleMs = activeAnimId === "burpee" ? Math.max(3200, repTempo * 1.35) :
+                    activeAnimId === "plank" ? 3000 :
+                    activeAnimId === "armcircles" ? 3600 :
+                    activeAnimId === "hipcircles" ? 3200 :
                     activeAnimId === "march" ? 1200 :
                     activeAnimId === "rest" ? 1400 : repTempo;
 
