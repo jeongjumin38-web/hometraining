@@ -151,9 +151,9 @@
           <div class="progress-bar" id="progressBar"></div>
         </div>
         <div class="controls-grid">
-          <button class="ctrl-btn btn-start" id="startBtn" onclick="toggleTimer()">운동 시작</button>
-          <button class="ctrl-btn btn-sub" onclick="skipStep()">다음 단계</button>
-          <button class="ctrl-btn btn-sub" onclick="resetTimer()">초기화</button>
+          <button class="ctrl-btn btn-start" id="startBtn" onclick="toggleTimer()">Start</button>
+          <button class="ctrl-btn btn-sub" onclick="skipStep()">Next</button>
+          <button class="ctrl-btn btn-sub" onclick="resetTimer()">Reset</button>
         </div>
       </div>
 
@@ -1144,7 +1144,7 @@
       document.getElementById("counterNum").className = "counter-num";
       document.getElementById("counterSub").textContent = "수고하셨습니다!";
       document.getElementById("progressBar").style.width = "100%";
-      document.getElementById("startBtn").textContent = "다시 시작하기";
+      document.getElementById("startBtn").textContent = "Restart";
       document.getElementById("startBtn").className = "ctrl-btn btn-start";
       activeAnimId = "rest";
       isRunning = false;
@@ -1242,7 +1242,7 @@
     isRunning = !isRunning;
     const btn = document.getElementById("startBtn");
     if (isRunning) {
-      btn.textContent = "일시정지";
+      btn.textContent = "Pause";
       btn.className = "ctrl-btn btn-start running";
       if (wakeLock === null && "wakeLock" in navigator) toggleWakeLock();
       playBeep(660, 0.15);
@@ -1252,7 +1252,7 @@
       updateDisplay();
       scheduleNextTick();
     } else {
-      btn.textContent = "계속하기";
+      btn.textContent = "Resume";
       btn.className = "ctrl-btn btn-start";
       clearTimeout(timerId);
     }
@@ -1282,7 +1282,7 @@
     lastSpokenStep = -1;
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     buildSequence();
-    document.getElementById("startBtn").textContent = "운동 시작";
+    document.getElementById("startBtn").textContent = "Start";
     document.getElementById("startBtn").className = "ctrl-btn btn-start";
     document.getElementById("phaseTag").textContent = "READY";
     document.getElementById("phaseTag").className = "phase-tag";
