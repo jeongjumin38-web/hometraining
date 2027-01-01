@@ -161,6 +161,7 @@
     This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
   </div>
 </div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
@@ -258,6 +259,7 @@
     );
     ring.position.set(0, 0.003, 0.15);
     scene.add(ring);
+
     benchGroup = new THREE.Group();
     const benchTop = new THREE.Mesh(
       new THREE.BoxGeometry(0.75, 0.06, 0.42),
@@ -284,12 +286,10 @@
       modelUrl,
       (gltf) => {
         glbModel = gltf.scene;
-
         glbModel.scale.setScalar(0.01);
         glbModel.rotation.set(0, 0, 0);
         glbModel.position.set(0, 0, 0);
         glbModel.updateMatrixWorld(true);
-
 
         glbModel.traverse((child) => {
           if (child.isMesh) {
@@ -330,7 +330,7 @@
       undefined,
       () => {
         const badge = document.getElementById("loadingBadge");
-        if (badge) badge.textContent = "모델 로드 지연 · 인터넷 연결을 확인해 주세요";
+        if (badge) badge.textContent = "모델 로드 지연 · 같은 폴더에 Michelle.glb를 넣고 서버로 열어주세요";
       }
     );
 
