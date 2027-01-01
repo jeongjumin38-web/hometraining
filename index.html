@@ -110,7 +110,7 @@
   <div class="main-grid">
     <div class="stage-card">
       <div class="stage-header">
-        <div class="pose-label" id="poseLabel">3D 감자 코치 · 통통 숏다리</div>
+        <div class="pose-label" id="poseLabel"></div>
         <div class="view-controls">
           <button class="view-btn" onclick="setCameraView(0.65, 1.35)">쿼터뷰</button>
           <button class="view-btn" onclick="setCameraView(0, 1.3)">정면</button>
@@ -282,7 +282,7 @@
     const btn = document.getElementById("coachModeBtn");
     const lbl = document.getElementById("poseLabel");
     if (btn) btn.textContent = "코치: 내장(고정)";
-    if (lbl) lbl.textContent = "3D 감자 코치 · 통통 숏다리";
+    if (lbl) lbl.textContent = "";
   }
 
   function createLimb(radiusTop, radiusBottom, length, material) {
@@ -1286,7 +1286,7 @@
     document.getElementById("startBtn").className = "ctrl-btn btn-start";
     document.getElementById("phaseTag").textContent = "READY";
     document.getElementById("phaseTag").className = "phase-tag";
-    document.getElementById("poseLabel").textContent = "3D 감자 코치 · 통통 숏다리";
+    document.getElementById("poseLabel").textContent = "";
     document.getElementById("stepDisplay").textContent = "운동 준비 완료";
     document.getElementById("exName").textContent = "홈트 폼 페이스메이커";
     document.getElementById("exDesc").textContent = "'운동 시작'을 누르면 워밍업부터 본운동 3세트까지 자동으로 진행됩니다.";
