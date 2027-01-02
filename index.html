@@ -621,9 +621,48 @@
       cue = "허리를 세우고 무릎을 번갈아 들어 올리며 팔을 앞뒤로 흔드세요.";
     } else if (id === "armcircles") {
       const a = phase * Math.PI * 2;
-      coach.leftArm.shoulder.rotation.set(Math.sin(a) * 0.45, 0, -1.45 + Math.cos(a) * 0.25);
-      coach.rightArm.shoulder.rotation.set(Math.sin(a) * 0.45, 0, 1.45 - Math.cos(a) * 0.25);
-      cue = "양팔을 어깨 높이로 벌리고 크게 원을 그리며 회전하세요.";
+      // 인체공학 360° 암서클:
+      // 1) 상단/후방 구간에서 견갑골 상방회전 + 흉추 신전(가슴 열림) + 외회전으로 충돌(impingement) 회피
+      // 2) 하단/전방 구간에서 견갑골 하강 + 흉추 미세 굴곡으로 자연스러운 원 궤적 유지
+      // 3) 팔꿈치는 완전 과신전 대신 5~18° 소프트 락, 궤적은 닫힌 360° 원이 되도록 위상 정렬
+      const sinA = Math.sin(a);
+      const cosA = Math.cos(a);
+      const overheadFactor = Math.max(0, sinA);
+      const behindFactor = Math.max(0, -cosA);
+
+      // 관절 가동범위(ROM) 클램프 기반 회전
+      const swingX = Math.max(-1.35, Math.min(1.25, cosA * 1.18));
+      const baseAbduction = 1.26;
+      const liftZ = Math.max(0.18, Math.min(2.68, baseAbduction + sinA * 1.16));
+
+      // 어깨 외회전(Y): 머리 위·뒤로 넘어갈 때 상완골두가 견봉 아래를 부드럽게 통과하도록 보정
+      const extRotY = 0.14 + overheadFactor * 0.28 + behindFactor * 0.14;
+
+      // 흉추·골반·경추 연동 (과도한 요추 신전 방지, 흉추 위주 미세 개방)
+      const thoracicExt = -(overheadFactor * 0.09 + behindFactor * 0.05);
+      const thoracicFlex = Math.max(0, -sinA) * 0.05;
+      const spinePitch = thoracicExt + thoracicFlex;
+      const pelvisYaw = sinA * 0.02;
+      const spineRoll = -cosA * 0.025;
+
+      coach.pelvis.rotation.y = pelvisYaw;
+      coach.spine.rotation.x = spinePitch;
+      coach.spine.rotation.z = spineRoll;
+      // 시선은 정면 수평 유지
+      coach.headGroup.rotation.x = -spinePitch * 0.75;
+
+      // 회전 순서: 외전(Z) -> 전후 스윙(X) -> 외회전(Y) 순으로 해부학 축 정렬
+      coach.leftArm.shoulder.rotation.order = "ZXY";
+      coach.rightArm.shoulder.rotation.order = "ZXY";
+      coach.leftArm.shoulder.rotation.set(swingX, -extRotY, -liftZ);
+      coach.rightArm.shoulder.rotation.set(swingX, extRotY, liftZ);
+
+      // 팔꿈치 미세 굴곡(소프트 락)으로 관절 스트레스 분산
+      const elbowSoft = -0.10 - 0.16 * Math.max(0, -sinA) - 0.06 * overheadFactor;
+      coach.leftArm.elbow.rotation.set(elbowSoft, 0, 0);
+      coach.rightArm.elbow.rotation.set(elbowSoft, 0, 0);
+
+      cue = "어깨 외회전과 가슴 열림을 함께 쓰며 측면에서 360° 큰 원을 부드럽게 그리세요.";
     } else if (id === "hipcircles") {
       const a = phase * Math.PI * 2;
       const activeLeg = altSide ? coach.leftLeg : coach.rightLeg;
@@ -1388,9 +1427,48 @@
       cue = "허리를 세우고 무릎을 번갈아 들어 올리며 팔을 앞뒤로 흔드세요.";
     } else if (id === "armcircles") {
       const a = phase * Math.PI * 2;
-      coach.leftArm.shoulder.rotation.set(Math.sin(a) * 0.45, 0, -1.45 + Math.cos(a) * 0.25);
-      coach.rightArm.shoulder.rotation.set(Math.sin(a) * 0.45, 0, 1.45 - Math.cos(a) * 0.25);
-      cue = "양팔을 어깨 높이로 벌리고 크게 원을 그리며 회전하세요.";
+      // 인체공학 360° 암서클:
+      // 1) 상단/후방 구간에서 견갑골 상방회전 + 흉추 신전(가슴 열림) + 외회전으로 충돌(impingement) 회피
+      // 2) 하단/전방 구간에서 견갑골 하강 + 흉추 미세 굴곡으로 자연스러운 원 궤적 유지
+      // 3) 팔꿈치는 완전 과신전 대신 5~18° 소프트 락, 궤적은 닫힌 360° 원이 되도록 위상 정렬
+      const sinA = Math.sin(a);
+      const cosA = Math.cos(a);
+      const overheadFactor = Math.max(0, sinA);
+      const behindFactor = Math.max(0, -cosA);
+
+      // 관절 가동범위(ROM) 클램프 기반 회전
+      const swingX = Math.max(-1.35, Math.min(1.25, cosA * 1.18));
+      const baseAbduction = 1.26;
+      const liftZ = Math.max(0.18, Math.min(2.68, baseAbduction + sinA * 1.16));
+
+      // 어깨 외회전(Y): 머리 위·뒤로 넘어갈 때 상완골두가 견봉 아래를 부드럽게 통과하도록 보정
+      const extRotY = 0.14 + overheadFactor * 0.28 + behindFactor * 0.14;
+
+      // 흉추·골반·경추 연동 (과도한 요추 신전 방지, 흉추 위주 미세 개방)
+      const thoracicExt = -(overheadFactor * 0.09 + behindFactor * 0.05);
+      const thoracicFlex = Math.max(0, -sinA) * 0.05;
+      const spinePitch = thoracicExt + thoracicFlex;
+      const pelvisYaw = sinA * 0.02;
+      const spineRoll = -cosA * 0.025;
+
+      coach.pelvis.rotation.y = pelvisYaw;
+      coach.spine.rotation.x = spinePitch;
+      coach.spine.rotation.z = spineRoll;
+      // 시선은 정면 수평 유지
+      coach.headGroup.rotation.x = -spinePitch * 0.75;
+
+      // 회전 순서: 외전(Z) -> 전후 스윙(X) -> 외회전(Y) 순으로 해부학 축 정렬
+      coach.leftArm.shoulder.rotation.order = "ZXY";
+      coach.rightArm.shoulder.rotation.order = "ZXY";
+      coach.leftArm.shoulder.rotation.set(swingX, -extRotY, -liftZ);
+      coach.rightArm.shoulder.rotation.set(swingX, extRotY, liftZ);
+
+      // 팔꿈치 미세 굴곡(소프트 락)으로 관절 스트레스 분산
+      const elbowSoft = -0.10 - 0.16 * Math.max(0, -sinA) - 0.06 * overheadFactor;
+      coach.leftArm.elbow.rotation.set(elbowSoft, 0, 0);
+      coach.rightArm.elbow.rotation.set(elbowSoft, 0, 0);
+
+      cue = "어깨 외회전과 가슴 열림을 함께 쓰며 측면에서 360° 큰 원을 부드럽게 그리세요.";
     } else if (id === "hipcircles") {
       const a = phase * Math.PI * 2;
       const activeLeg = altSide ? coach.leftLeg : coach.rightLeg;
