@@ -132,7 +132,9 @@
           <button class="view-btn" id="coachModeBtn" onclick="toggleCoachMode()">코치: 내장(고정)</button>
           <select id="characterSelect" title="캐릭터 선택" onchange="setCharacterType(this.value)" style="background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:600;cursor:pointer;">
             <option value="potato" selected>캐릭터: 감자 코치</option>
+            <option value="eodong">캐릭터: 어동 코치</option>
             <option value="normal">캐릭터: 일반 애슬레저</option>
+            <option value="robot">캐릭터: 네온 로봇 코치</option>
           </select>
           <select id="outfitSelect" title="애슬레저 옷 색상·디자인 선택" onchange="setAthleisureOutfit(this.value)" style="display:none;background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:600;cursor:pointer;">
             <option value="classic_sky" selected>옷: 클래식 화이트·스카이</option>
@@ -140,6 +142,12 @@
             <option value="mint_stripe">옷: 민트 스트라이프·트랙</option>
             <option value="obsidian_gold">옷: 옵시디언·골드 콤비</option>
             <option value="lavender_set">옷: 라벤더·투톤 세트</option>
+          </select>
+          <select id="eodongOutfitSelect" title="어동 의상 선택" onchange="setEodongOutfit(this.value)" style="display:none;background:rgba(15,23,42,0.85);color:#fde68a;border:1px solid rgba(251,191,36,0.4);border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:600;cursor:pointer;">
+            <option value="shorts_pk" selected>어동옷: 반바지 + PK티</option>
+            <option value="shorts_crop">어동옷: 반바지 + 크롭티</option>
+            <option value="shorts_tank">어동옷: 반바지 + 러닝싱글릿</option>
+            <option value="shorts_hoodie">어동옷: 반바지 + 후드집업</option>
           </select>
           <select id="skinToneSelect" title="감자톤/피부톤 선택" onchange="setSkinTone(this.value)" style="background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:600;cursor:pointer;">
             <option value="ebony" selected>톤1: 흙감자 / 에보니</option>
@@ -264,7 +272,17 @@
 
   let characterType = localStorage.getItem("potato_character_type") || "potato";
   let potatoCoach = null;
+  let eodongCoach = null;
   let normalCoach = null;
+  let robotCoach = null;
+
+  const EODONG_OUTFITS = {
+    shorts_pk: { label: "반바지 + PK티", top: 0x1d4ed8, collar: 0xf8fafc, shorts: 0x334155, shoe: 0xf8fafc, showCollar: true, cropTop: false, hoodie: false },
+    shorts_crop: { label: "반바지 + 크롭티", top: 0xf43f5e, collar: 0xfde047, shorts: 0x1e293b, shoe: 0xfde047, showCollar: false, cropTop: true, hoodie: false },
+    shorts_tank: { label: "반바지 + 러닝싱글릿", top: 0x10b981, collar: 0x064e3b, shorts: 0x0f172a, shoe: 0x34d399, showCollar: false, cropTop: false, hoodie: false },
+    shorts_hoodie: { label: "반바지 + 후드집업", top: 0x64748b, collar: 0x334155, shorts: 0x18181b, shoe: 0xe2e8f0, showCollar: false, cropTop: false, hoodie: true }
+  };
+  let currentEodongOutfit = localStorage.getItem("potato_eodong_outfit") || "shorts_pk";
 
   const ATHLEISURE_OUTFITS = {
     classic_sky: {
@@ -816,23 +834,437 @@
     cueEl.className = (id === "rest") ? "cue-banner rest" : "cue-banner";
   }
 
+
+  function buildRobotCoach() {
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.72 });
+    const armorMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.28, metalness: 0.55 });
+    const neonMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.85, roughness: 0.2 });
+    const jointMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.4 });
+
+    const c = {};
+    c.root = new THREE.Group();
+    scene.add(c.root);
+
+    c.pelvis = new THREE.Group();
+    c.pelvis.position.set(0, 0.94, 0);
+    c.root.add(c.pelvis);
+
+    const hipMesh = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.14, 0.22), bodyMat);
+    hipMesh.castShadow = true;
+    c.pelvis.add(hipMesh);
+
+    const hipRing = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.24), neonMat);
+    hipRing.position.y = 0.06;
+    c.pelvis.add(hipRing);
+
+    c.spine = new THREE.Group();
+    c.spine.position.set(0, 0.08, 0);
+    c.pelvis.add(c.spine);
+
+    const coreMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.14, 16), jointMat);
+    coreMesh.position.y = 0.07;
+    c.spine.add(coreMesh);
+
+    const chestMesh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.28, 0.24), armorMat);
+    chestMesh.position.y = 0.26;
+    chestMesh.castShadow = true;
+    c.spine.add(chestMesh);
+
+    const arcReactor = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 20), neonMat);
+    arcReactor.rotation.x = Math.PI / 2;
+    arcReactor.position.set(0, 0.27, 0.125);
+    c.spine.add(arcReactor);
+
+    c.headGroup = new THREE.Group();
+    c.headGroup.position.set(0, 0.43, 0);
+    c.spine.add(c.headGroup);
+
+    const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.08, 12), jointMat);
+    c.headGroup.add(neckMesh);
+
+    const headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.20, 0.22), armorMat);
+    headMesh.position.y = 0.13;
+    headMesh.castShadow = true;
+    c.headGroup.add(headMesh);
+
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.06, 0.03), neonMat);
+    visor.position.set(0, 0.14, 0.105);
+    c.headGroup.add(visor);
+
+    const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.11, 8), neonMat);
+    antenna.position.set(0, 0.28, 0);
+    c.headGroup.add(antenna);
+
+    c.ponytail = new THREE.Group();
+    c.ponytail.position.set(0, 0.18, -0.11);
+    c.headGroup.add(c.ponytail);
+
+    function buildArm(side) {
+      const shoulder = new THREE.Group();
+      shoulder.position.set(side * 0.22, 0.35, 0);
+      c.spine.add(shoulder);
+
+      const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 14), neonMat);
+      shoulder.add(pauldron);
+
+      const upperArm = createLimb(0.048, 0.042, 0.26, bodyMat);
+      shoulder.add(upperArm);
+
+      const elbow = new THREE.Group();
+      elbow.position.set(0, -0.26, 0);
+      upperArm.add(elbow);
+
+      const elbowCap = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), neonMat);
+      elbow.add(elbowCap);
+
+      const forearm = createLimb(0.042, 0.034, 0.24, armorMat);
+      elbow.add(forearm);
+
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.075, 0.065), bodyMat);
+      hand.position.y = -0.25;
+      forearm.add(hand);
+
+      return { shoulder, elbow };
+    }
+    c.leftArm = buildArm(-1);
+    c.rightArm = buildArm(1);
+
+    function buildLeg(side) {
+      const hip = new THREE.Group();
+      hip.position.set(side * 0.095, -0.06, 0);
+      c.pelvis.add(hip);
+
+      const thigh = createLimb(0.072, 0.056, 0.42, armorMat);
+      hip.add(thigh);
+
+      const knee = new THREE.Group();
+      knee.position.set(0, -0.42, 0);
+      thigh.add(knee);
+
+      const kneeCap = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.07, 0.11), neonMat);
+      knee.add(kneeCap);
+
+      const shin = createLimb(0.056, 0.044, 0.41, bodyMat);
+      knee.add(shin);
+
+      const foot = new THREE.Group();
+      foot.position.set(0, -0.42, 0);
+      shin.add(foot);
+
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.06, 0.22), armorMat);
+      shoe.position.set(0, -0.025, 0.05);
+      shoe.castShadow = true;
+      foot.add(shoe);
+
+      return { hip, knee, foot };
+    }
+    c.leftLeg = buildLeg(-1);
+    c.rightLeg = buildLeg(1);
+    c.materials = { body: bodyMat, armor: armorMat, neon: neonMat, joint: jointMat };
+
+    return c;
+  }
+
+
+  function applyEodongOutfit(outfitId) {
+    if (!EODONG_OUTFITS[outfitId]) outfitId = "shorts_pk";
+    currentEodongOutfit = outfitId;
+    try { localStorage.setItem("potato_eodong_outfit", outfitId); } catch (e) {}
+    const sel = document.getElementById("eodongOutfitSelect");
+    if (sel && sel.value !== outfitId) sel.value = outfitId;
+    if (!eodongCoach || !eodongCoach.materials) return;
+    const spec = EODONG_OUTFITS[outfitId];
+    eodongCoach.materials.top.color.setHex(spec.top);
+    eodongCoach.materials.shorts.color.setHex(spec.shorts);
+    eodongCoach.materials.shoe.color.setHex(spec.shoe);
+    eodongCoach.materials.collar.color.setHex(spec.collar);
+    if (eodongCoach.collarMesh) eodongCoach.collarMesh.visible = !!spec.showCollar;
+    if (eodongCoach.hoodMesh) eodongCoach.hoodMesh.visible = !!spec.hoodie;
+    if (eodongCoach.torsoMesh) {
+      eodongCoach.torsoMesh.scale.y = spec.cropTop ? 0.72 : 1.0;
+      eodongCoach.torsoMesh.position.y = spec.cropTop ? 0.22 : 0.25;
+    }
+    if (eodongCoach.midriffMesh) eodongCoach.midriffMesh.visible = !!spec.cropTop;
+  }
+
+  function setEodongOutfit(outfitId) {
+    applyEodongOutfit(outfitId);
+  }
+
+  function buildEodongCoach() {
+    const preset = NORMAL_SKIN_TONES[currentSkinTone] || NORMAL_SKIN_TONES.tan;
+    const skinMat = new THREE.MeshStandardMaterial({ color: preset.skin, roughness: 0.62, metalness: 0.03 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x1b1817, roughness: 0.55 });
+    const scalpMat = new THREE.MeshStandardMaterial({ color: 0xd9a88a, roughness: 0.72 });
+    const spec = EODONG_OUTFITS[currentEodongOutfit] || EODONG_OUTFITS.shorts_pk;
+    const topMat = new THREE.MeshStandardMaterial({ color: spec.top, roughness: 0.52 });
+    const collarMat = new THREE.MeshStandardMaterial({ color: spec.collar, roughness: 0.45 });
+    const shortsMat = new THREE.MeshStandardMaterial({ color: spec.shorts, roughness: 0.65 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: spec.shoe, roughness: 0.45 });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.6 });
+    const lensMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35, roughness: 0.1 });
+
+    const c = {};
+    c.root = new THREE.Group();
+    // 170cm 보통 체격 성인 남자 비율 보정 (기존 1.0 대비 약 0.94 스케일)
+    c.root.scale.set(0.96, 0.94, 0.96);
+    scene.add(c.root);
+
+    c.pelvis = new THREE.Group();
+    c.pelvis.position.set(0, 0.94, 0);
+    c.root.add(c.pelvis);
+
+    const hipMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.135, 0.17, 20), shortsMat);
+    hipMesh.castShadow = true;
+    c.pelvis.add(hipMesh);
+
+    c.spine = new THREE.Group();
+    c.spine.position.set(0, 0.08, 0);
+    c.pelvis.add(c.spine);
+
+    const midriffMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.122, 0.12, 20), skinMat);
+    midriffMesh.position.y = 0.06;
+    midriffMesh.visible = !!spec.cropTop;
+    c.spine.add(midriffMesh);
+    c.midriffMesh = midriffMesh;
+
+    const torsoMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.125, 0.33, 20), topMat);
+    torsoMesh.position.y = spec.cropTop ? 0.22 : 0.25;
+    torsoMesh.scale.y = spec.cropTop ? 0.72 : 1.0;
+    torsoMesh.castShadow = true;
+    c.spine.add(torsoMesh);
+    c.torsoMesh = torsoMesh;
+
+    const collarMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.095, 0.06, 18, 1, true), collarMat);
+    collarMesh.position.y = 0.41;
+    collarMesh.visible = !!spec.showCollar;
+    c.spine.add(collarMesh);
+    c.collarMesh = collarMesh;
+
+    const hoodMesh = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.035, 12, 24), topMat);
+    hoodMesh.rotation.x = Math.PI / 2;
+    hoodMesh.position.set(0, 0.41, -0.04);
+    hoodMesh.visible = !!spec.hoodie;
+    c.spine.add(hoodMesh);
+    c.hoodMesh = hoodMesh;
+
+    c.headGroup = new THREE.Group();
+    c.headGroup.position.set(0, 0.43, 0);
+    c.spine.add(c.headGroup);
+
+    const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.055, 0.08, 16), skinMat);
+    c.headGroup.add(neckMesh);
+
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.108, 24, 24), skinMat);
+    headMesh.position.y = 0.125;
+    headMesh.scale.set(0.95, 1.06, 1.0);
+    headMesh.castShadow = true;
+    c.headGroup.add(headMesh);
+
+    // 속알머리 흰색 패치 제거 + 부드러운 4각 성형(4-point star) 반짝임 스프라이트
+    const makeStarTexture = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 128, 128);
+
+      const cx = 64, cy = 64;
+      const glow = ctx.createRadialGradient(cx, cy, 1, cx, cy, 56);
+      glow.addColorStop(0, "rgba(255,255,255,0.95)");
+      glow.addColorStop(0.28, "rgba(255,255,255,0.42)");
+      glow.addColorStop(0.7, "rgba(255,255,255,0.08)");
+      glow.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 128, 128);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      const drawRay = (rx, ry, angle) => {
+        ctx.save();
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(0, -ry);
+        ctx.quadraticCurveTo(rx * 0.25, -rx * 0.25, rx, 0);
+        ctx.quadraticCurveTo(rx * 0.25, rx * 0.25, 0, ry);
+        ctx.quadraticCurveTo(-rx * 0.25, rx * 0.25, -rx, 0);
+        ctx.quadraticCurveTo(-rx * 0.25, -rx * 0.25, 0, -ry);
+        ctx.closePath();
+        const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, Math.max(rx, ry));
+        grad.addColorStop(0, "rgba(255,255,255,1)");
+        grad.addColorStop(0.55, "rgba(255,255,255,0.72)");
+        grad.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.restore();
+      };
+      drawRay(54, 9, 0);
+      drawRay(34, 6, Math.PI / 4);
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    };
+
+    const starTex = makeStarTexture();
+    const sparkleGroup = new THREE.Group();
+    sparkleGroup.position.set(0, 0.242, 0.015);
+    const sparkleOffsets = [
+      { x: 0.0, y: 0.026, z: 0.012, s: 0.16, phase: 0.0, speed: 2.3 },
+      { x: -0.048, y: 0.012, z: 0.022, s: 0.11, phase: 1.9, speed: 2.7 },
+      { x: 0.052, y: 0.014, z: -0.008, s: 0.12, phase: 3.8, speed: 2.1 },
+      { x: 0.01, y: -0.008, z: 0.048, s: 0.095, phase: 5.1, speed: 3.0 }
+    ];
+    c.sparkles = sparkleOffsets.map((cfg) => {
+      const mat = new THREE.SpriteMaterial({
+        map: starTex,
+        color: 0xfff7d6,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const sp = new THREE.Sprite(mat);
+      sp.position.set(cfg.x, cfg.y, cfg.z);
+      sp.scale.set(cfg.s, cfg.s, 1);
+      sparkleGroup.add(sp);
+      return { sprite: sp, baseScale: cfg.s, phase: cfg.phase, speed: cfg.speed };
+    });
+    c.headGroup.add(sparkleGroup);
+
+    const sideHairL = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.085, 0.14), hairMat);
+    sideHairL.position.set(-0.102, 0.135, -0.015);
+    c.headGroup.add(sideHairL);
+
+    const sideHairR = sideHairL.clone();
+    sideHairR.position.x = 0.102;
+    c.headGroup.add(sideHairR);
+
+    const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.104, 18, 14, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.4), hairMat);
+    backHair.position.set(0, 0.12, -0.025);
+    c.headGroup.add(backHair);
+
+    // 안경 (좌/우 렌즈 프레임 + 브릿지 + 다리)
+    const glassesGroup = new THREE.Group();
+    glassesGroup.position.set(0, 0.13, 0.098);
+    const rimGeo = new THREE.BoxGeometry(0.066, 0.038, 0.012);
+    const rimL = new THREE.Mesh(rimGeo, frameMat);
+    rimL.position.set(-0.042, 0, 0);
+    const rimR = new THREE.Mesh(rimGeo, frameMat);
+    rimR.position.set(0.042, 0, 0);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.008, 0.01), frameMat);
+    const lensL = new THREE.Mesh(new THREE.PlaneGeometry(0.056, 0.028), lensMat);
+    lensL.position.set(-0.042, 0, 0.007);
+    const lensR = lensL.clone();
+    lensR.position.x = 0.042;
+    const templeL = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.008, 0.11), frameMat);
+    templeL.position.set(-0.075, 0.003, -0.055);
+    const templeR = templeL.clone();
+    templeR.position.x = 0.075;
+    glassesGroup.add(rimL, rimR, bridge, lensL, lensR, templeL, templeR);
+    c.headGroup.add(glassesGroup);
+
+    c.ponytail = new THREE.Group();
+    c.ponytail.position.set(0, 0.18, -0.105);
+    c.headGroup.add(c.ponytail);
+
+    function buildArm(side) {
+      const shoulder = new THREE.Group();
+      shoulder.position.set(side * 0.19, 0.36, 0);
+      c.spine.add(shoulder);
+
+      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.052, 0.11, 16), topMat);
+      sleeve.position.y = -0.055;
+      sleeve.visible = !spec.cropTop;
+      shoulder.add(sleeve);
+
+      const upperArm = createLimb(0.048, 0.040, 0.26, skinMat);
+      shoulder.add(upperArm);
+
+      const elbow = new THREE.Group();
+      elbow.position.set(0, -0.26, 0);
+      upperArm.add(elbow);
+
+      const forearm = createLimb(0.038, 0.030, 0.24, skinMat);
+      elbow.add(forearm);
+
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 12), skinMat);
+      hand.position.y = -0.25;
+      forearm.add(hand);
+
+      return { shoulder, elbow };
+    }
+    c.leftArm = buildArm(-1);
+    c.rightArm = buildArm(1);
+
+    function buildLeg(side) {
+      const hip = new THREE.Group();
+      hip.position.set(side * 0.09, -0.06, 0);
+      c.pelvis.add(hip);
+
+      const shortsLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.070, 0.21, 18), shortsMat);
+      shortsLeg.position.y = -0.105;
+      shortsLeg.castShadow = true;
+      hip.add(shortsLeg);
+
+      const thigh = createLimb(0.068, 0.054, 0.42, skinMat);
+      hip.add(thigh);
+
+      const knee = new THREE.Group();
+      knee.position.set(0, -0.42, 0);
+      thigh.add(knee);
+
+      const shin = createLimb(0.052, 0.038, 0.41, skinMat);
+      knee.add(shin);
+
+      const foot = new THREE.Group();
+      foot.position.set(0, -0.42, 0);
+      shin.add(foot);
+
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.05, 0.19), shoeMat);
+      shoe.position.set(0, -0.022, 0.045);
+      shoe.castShadow = true;
+      foot.add(shoe);
+
+      return { hip, knee, foot };
+    }
+    c.leftLeg = buildLeg(-1);
+    c.rightLeg = buildLeg(1);
+    c.materials = { skin: skinMat, top: topMat, collar: collarMat, shorts: shortsMat, shoe: shoeMat };
+
+    return c;
+  }
+
   function applyCharacterVisibility() {
+    const isEodong = (characterType === "eodong");
     const isNormal = (characterType === "normal");
+    const isRobot = (characterType === "robot");
     if (potatoCoach && potatoCoach.root) {
-      potatoCoach.root.visible = !isNormal;
+      potatoCoach.root.visible = (!isEodong && !isNormal && !isRobot);
+    }
+    if (eodongCoach && eodongCoach.root) {
+      eodongCoach.root.visible = isEodong;
     }
     if (normalCoach && normalCoach.root) {
       normalCoach.root.visible = isNormal;
+    }
+    if (robotCoach && robotCoach.root) {
+      robotCoach.root.visible = isRobot;
     }
     const outfitSel = document.getElementById("outfitSelect");
     if (outfitSel) {
       outfitSel.style.display = isNormal ? "inline-block" : "none";
     }
-    coach = isNormal ? normalCoach : potatoCoach;
+    const eodongSel = document.getElementById("eodongOutfitSelect");
+    if (eodongSel) {
+      eodongSel.style.display = isEodong ? "inline-block" : "none";
+    }
+    coach = isRobot ? robotCoach : (isNormal ? normalCoach : (isEodong ? eodongCoach : potatoCoach));
   }
 
   function setCharacterType(type) {
-    if (type !== "potato" && type !== "normal") return;
+    if (type !== "potato" && type !== "eodong" && type !== "normal" && type !== "robot") return;
     characterType = type;
     try { localStorage.setItem("potato_character_type", type); } catch (e) {}
     const sel = document.getElementById("characterSelect");
@@ -886,6 +1318,10 @@
       potatoCoach.materials.shoe.color.setHex(pPreset.accent);
     }
     const nPreset = NORMAL_SKIN_TONES[tone] || NORMAL_SKIN_TONES.ebony;
+    if (eodongCoach && eodongCoach.materials) {
+      eodongCoach.materials.skin.color.setHex(nPreset.skin);
+      applyEodongOutfit(currentEodongOutfit);
+    }
     if (normalCoach && normalCoach.materials) {
       normalCoach.materials.skin.color.setHex(nPreset.skin);
       normalCoach.materials.hair.color.setHex(nPreset.hair);
@@ -1319,8 +1755,12 @@
     scene.add(benchGroup);
 
     potatoCoach = buildFallbackCoach();
+    eodongCoach = buildEodongCoach();
     normalCoach = buildNormalCoach();
+    robotCoach = buildRobotCoach();
+    scene.add(eodongCoach.root);
     scene.add(normalCoach.root);
+    scene.add(robotCoach.root);
     applyCharacterVisibility();
     const badge = document.getElementById("loadingBadge");
     if (badge) badge.style.display = "none";
@@ -1655,23 +2095,48 @@
       if (!potatoCoach || !potatoCoach.root) {
         potatoCoach = buildFallbackCoach();
       }
+      if (!eodongCoach || !eodongCoach.root) {
+        eodongCoach = buildEodongCoach();
+        scene.add(eodongCoach.root);
+      }
       if (!normalCoach || !normalCoach.root) {
         normalCoach = buildNormalCoach();
         scene.add(normalCoach.root);
       }
+      if (!robotCoach || !robotCoach.root) {
+        robotCoach = buildRobotCoach();
+        scene.add(robotCoach.root);
+      }
       applyCharacterVisibility();
-      if (characterType === "normal") {
+      if (characterType === "eodong") {
+        applyNormalPose(activeAnimId, phase, altSide, eodongCoach);
+        if (eodongCoach.sparkles) {
+          const tSec = now * 0.001;
+          eodongCoach.sparkles.forEach((sp, i) => {
+            const raw = 0.5 + 0.5 * Math.sin(tSec * sp.speed + sp.phase);
+            const twinkle = Math.pow(raw, 4.2);
+            const sc = sp.baseScale * (0.45 + twinkle * 0.95);
+            sp.sprite.scale.set(sc, sc, 1);
+            sp.sprite.material.rotation = Math.sin(tSec * 0.9 + i) * 0.22;
+            sp.sprite.material.opacity = twinkle * 0.92;
+            const hue = (i % 2 === 0) ? 0.13 : 0.54;
+            sp.sprite.material.color.setHSL(hue, 0.45 * twinkle, 0.84 + twinkle * 0.16);
+          });
+        }
+      } else if (characterType === "normal") {
         applyNormalPose(activeAnimId, phase, altSide, normalCoach);
+      } else if (characterType === "robot") {
+        applyNormalPose(activeAnimId, phase, altSide, robotCoach);
       } else {
         applyFallbackPose(activeAnimId, phase, altSide);
       }
       window.__lastFrameTime = now;
       const aspect = camera.aspect || 1.6;
-      const isNormal = (characterType === "normal");
-      const baseRadius = isNormal ? (aspect > 1.85 ? 3.55 : 3.25) : (aspect > 1.85 ? 3.1 : 2.8);
+      const isHumanoid = (characterType === "eodong" || characterType === "normal" || characterType === "robot");
+      const baseRadius = isHumanoid ? (aspect > 1.85 ? 3.55 : 3.25) : (aspect > 1.85 ? 3.1 : 2.8);
       const radius = baseRadius / camZoom;
-      const lookY = isNormal ? 0.74 : 0.58;
-      const lookZ = isNormal ? 0.05 : 0.02;
+      const lookY = isHumanoid ? 0.74 : 0.58;
+      const lookZ = isHumanoid ? 0.05 : 0.02;
       camera.position.x = Math.sin(camYaw) * radius;
       camera.position.z = Math.cos(camYaw) * radius;
       camera.position.y = camHeight + 0.05;
