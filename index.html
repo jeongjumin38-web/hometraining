@@ -155,6 +155,7 @@
             <option value="tan">톤3: 햇감자 / 탄·올리브</option>
             <option value="peach">톤4: 포슬감자 / 라이트</option>
           </select>
+          <button class="view-btn" id="charDefaultBtn" onclick="saveDefaultCharacter()" title="현재 캐릭터, 의상, 피부톤을 기본값으로 저장">캐릭 기본값 저장</button>
         </div>
         <div class="phase-tag" id="phaseTag">READY</div>
       </div>
@@ -251,7 +252,7 @@
     tan:   { skin: 0xd4a36a, hair: 0x6b4423, top: 0x38bdf8, accent: 0xf472b6 },
     peach: { skin: 0xe6be8a, hair: 0x7c532b, top: 0xf8fafc, accent: 0x38bdf8 }
   };
-  let currentSkinTone = "ebony";
+  let currentSkinTone = localStorage.getItem("potato_default_skin_tone") || "ebony";
 
   let sequence = [];
   let currentIndex = 0;
@@ -270,7 +271,7 @@
   let animStartTime = performance.now();
   let coachMode = "builtin";
 
-  let characterType = localStorage.getItem("potato_character_type") || "potato";
+  let characterType = localStorage.getItem("potato_default_character_type") || localStorage.getItem("potato_character_type") || "potato";
   let potatoCoach = null;
   let eodongCoach = null;
   let normalCoach = null;
@@ -282,7 +283,7 @@
     shorts_tank: { label: "반바지 + 러닝싱글릿", top: 0x10b981, collar: 0x064e3b, shorts: 0x0f172a, shoe: 0x34d399, showCollar: false, cropTop: false, hoodie: false },
     shorts_hoodie: { label: "반바지 + 후드집업", top: 0x64748b, collar: 0x334155, shorts: 0x18181b, shoe: 0xe2e8f0, showCollar: false, cropTop: false, hoodie: true }
   };
-  let currentEodongOutfit = localStorage.getItem("potato_eodong_outfit") || "shorts_pk";
+  let currentEodongOutfit = localStorage.getItem("potato_default_eodong_outfit") || localStorage.getItem("potato_eodong_outfit") || "shorts_pk";
 
   const ATHLEISURE_OUTFITS = {
     classic_sky: {
@@ -326,7 +327,7 @@
       shoe: 0xa78bfa
     }
   };
-  let currentOutfit = localStorage.getItem("potato_athleisure_outfit") || "classic_sky";
+  let currentOutfit = localStorage.getItem("potato_default_athleisure_outfit") || localStorage.getItem("potato_athleisure_outfit") || "classic_sky";
 
   function createOutfitTexture(design, primaryHex, secondaryHex) {
     const canvas = document.createElement("canvas");
@@ -1261,6 +1262,26 @@
       eodongSel.style.display = isEodong ? "inline-block" : "none";
     }
     coach = isRobot ? robotCoach : (isNormal ? normalCoach : (isEodong ? eodongCoach : potatoCoach));
+  }
+
+
+  function saveDefaultCharacter() {
+    try {
+      localStorage.setItem("potato_default_character_type", characterType);
+      localStorage.setItem("potato_default_skin_tone", currentSkinTone);
+      localStorage.setItem("potato_default_athleisure_outfit", currentOutfit);
+      localStorage.setItem("potato_default_eodong_outfit", currentEodongOutfit);
+      const btn = document.getElementById("charDefaultBtn");
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = "캐릭 저장됨!";
+        btn.classList.add("active");
+        setTimeout(() => {
+          btn.textContent = prev;
+          btn.classList.remove("active");
+        }, 1200);
+      }
+    } catch (e) {}
   }
 
   function setCharacterType(type) {
@@ -2797,9 +2818,15 @@
     }
     const charSel = document.getElementById("characterSelect");
     if (charSel) charSel.value = characterType;
+    const skinSel = document.getElementById("skinToneSelect");
+    if (skinSel && SKIN_TONES[currentSkinTone]) skinSel.value = currentSkinTone;
     const outfitSel = document.getElementById("outfitSelect");
     if (outfitSel) outfitSel.value = ATHLEISURE_OUTFITS[currentOutfit] ? currentOutfit : "classic_sky";
+    const eodongSel = document.getElementById("eodongOutfitSelect");
+    if (eodongSel) eodongSel.value = EODONG_OUTFITS[currentEodongOutfit] ? currentEodongOutfit : "shorts_pk";
     init3D();
+    applyCharacterVisibility();
+    setSkinTone(currentSkinTone);
     buildSequence();
     renderRoutineList(0);
     animStartTime = performance.now();
