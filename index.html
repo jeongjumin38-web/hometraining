@@ -601,200 +601,216 @@
 
   function applyNormalPose(id, phase, altSide, targetCoach = normalCoach) {
     resetNormalPose(targetCoach);
-    const s = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
-    const wave = Math.sin(phase * Math.PI * 2);
+    const coach = targetCoach;
+    const tau = Math.PI * 2;
+    const a = phase * tau;
+    const rawS = 0.5 - 0.5 * Math.cos(a);
+    // Smoothstep 이징으로 상·하단 전환(반전) 시 관절 가속도 스파이크 완화
+    const s = rawS * rawS * (3 - 2 * rawS);
+    const wave = Math.sin(a);
+    const cosA = Math.cos(a);
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     benchGroup.visible = (id === "pushup");
     let cue = "";
 
     if (id === "march") {
+      // 좋은 자세: 중립 척추, 시선 수평, 반대팔·다리 교차 스윙, 발목 배측굴곡 유지
       const liftL = Math.max(0, wave);
       const liftR = Math.max(0, -wave);
+      const smoothL = liftL * liftL * (3 - 2 * liftL);
+      const smoothR = liftR * liftR * (3 - 2 * liftR);
       coach.pelvis.position.y = 0.94 + Math.abs(wave) * 0.02;
-      coach.leftLeg.hip.rotation.x = -liftL * 1.15;
-      coach.leftLeg.knee.rotation.x = liftL * 1.45;
-      coach.rightLeg.hip.rotation.x = -liftR * 1.15;
-      coach.rightLeg.knee.rotation.x = liftR * 1.45;
-      coach.leftArm.shoulder.rotation.x = -wave * 0.75;
-      coach.leftArm.elbow.rotation.x = -0.7;
-      coach.rightArm.shoulder.rotation.x = wave * 0.75;
-      coach.rightArm.elbow.rotation.x = -0.7;
-      cue = "허리를 세우고 무릎을 번갈아 들어 올리며 팔을 앞뒤로 흔드세요.";
+      coach.pelvis.rotation.z = wave * 0.025;
+      coach.spine.rotation.x = -0.02;
+      coach.spine.rotation.z = -wave * 0.02;
+      coach.headGroup.rotation.x = 0.02;
+      coach.leftLeg.hip.rotation.x = -clamp(smoothL * 1.05, 0, 1.15);
+      coach.leftLeg.knee.rotation.x = clamp(smoothL * 1.32, 0, 1.45);
+      coach.leftLeg.foot.rotation.x = -smoothL * 0.14;
+      coach.rightLeg.hip.rotation.x = -clamp(smoothR * 1.05, 0, 1.15);
+      coach.rightLeg.knee.rotation.x = clamp(smoothR * 1.32, 0, 1.45);
+      coach.rightLeg.foot.rotation.x = -smoothR * 0.14;
+      coach.leftArm.shoulder.rotation.x = -wave * 0.62;
+      coach.leftArm.elbow.rotation.x = -0.58 - 0.12 * Math.max(0, -wave);
+      coach.rightArm.shoulder.rotation.x = wave * 0.62;
+      coach.rightArm.elbow.rotation.x = -0.58 - 0.12 * wave;
+      cue = "귀-어깨-골반 수직 정렬을 유지하며 무릎과 반대팔을 리듬감 있게 교차하세요.";
     } else if (id === "armcircles") {
-      const a = phase * Math.PI * 2;
-      // 인체공학 360° 암서클:
-      // 1) 상단/후방 구간에서 견갑골 상방회전 + 흉추 신전(가슴 열림) + 외회전으로 충돌(impingement) 회피
-      // 2) 하단/전방 구간에서 견갑골 하강 + 흉추 미세 굴곡으로 자연스러운 원 궤적 유지
-      // 3) 팔꿈치는 완전 과신전 대신 5~18° 소프트 락, 궤적은 닫힌 360° 원이 되도록 위상 정렬
-      const sinA = Math.sin(a);
-      const cosA = Math.cos(a);
-      const overheadFactor = Math.max(0, sinA);
+      // 인체공학 360° 암서클: 견갑골 상방회전/외회전 연동 + 흉추 미세 개방 + 팔꿈치 소프트 락
+      const overheadFactor = Math.max(0, wave);
       const behindFactor = Math.max(0, -cosA);
-
-      // 관절 가동범위(ROM) 클램프 기반 회전
-      const swingX = Math.max(-1.35, Math.min(1.25, cosA * 1.18));
-      const baseAbduction = 1.26;
-      const liftZ = Math.max(0.18, Math.min(2.68, baseAbduction + sinA * 1.16));
-
-      // 어깨 외회전(Y): 머리 위·뒤로 넘어갈 때 상완골두가 견봉 아래를 부드럽게 통과하도록 보정
+      const swingX = clamp(cosA * 1.18, -1.35, 1.25);
+      const liftZ = clamp(1.26 + wave * 1.16, 0.18, 2.68);
       const extRotY = 0.14 + overheadFactor * 0.28 + behindFactor * 0.14;
+      const spinePitch = -(overheadFactor * 0.09 + behindFactor * 0.05) + Math.max(0, -wave) * 0.05;
 
-      // 흉추·골반·경추 연동 (과도한 요추 신전 방지, 흉추 위주 미세 개방)
-      const thoracicExt = -(overheadFactor * 0.09 + behindFactor * 0.05);
-      const thoracicFlex = Math.max(0, -sinA) * 0.05;
-      const spinePitch = thoracicExt + thoracicFlex;
-      const pelvisYaw = sinA * 0.02;
-      const spineRoll = -cosA * 0.025;
-
-      coach.pelvis.rotation.y = pelvisYaw;
+      coach.pelvis.rotation.y = wave * 0.02;
       coach.spine.rotation.x = spinePitch;
-      coach.spine.rotation.z = spineRoll;
-      // 시선은 정면 수평 유지
+      coach.spine.rotation.z = -cosA * 0.025;
       coach.headGroup.rotation.x = -spinePitch * 0.75;
-
-      // 회전 순서: 외전(Z) -> 전후 스윙(X) -> 외회전(Y) 순으로 해부학 축 정렬
       coach.leftArm.shoulder.rotation.order = "ZXY";
       coach.rightArm.shoulder.rotation.order = "ZXY";
       coach.leftArm.shoulder.rotation.set(swingX, -extRotY, -liftZ);
       coach.rightArm.shoulder.rotation.set(swingX, extRotY, liftZ);
-
-      // 팔꿈치 미세 굴곡(소프트 락)으로 관절 스트레스 분산
-      const elbowSoft = -0.10 - 0.16 * Math.max(0, -sinA) - 0.06 * overheadFactor;
+      const elbowSoft = -0.10 - 0.16 * Math.max(0, -wave) - 0.06 * overheadFactor;
       coach.leftArm.elbow.rotation.set(elbowSoft, 0, 0);
       coach.rightArm.elbow.rotation.set(elbowSoft, 0, 0);
-
       cue = "어깨 외회전과 가슴 열림을 함께 쓰며 측면에서 360° 큰 원을 부드럽게 그리세요.";
     } else if (id === "hipcircles") {
-      const a = phase * Math.PI * 2;
+      // 좋은 자세: 지지발 코어 안정화, 골반 과회전 억제, 고관절 외전·외회전 궤적
       const activeLeg = altSide ? coach.leftLeg : coach.rightLeg;
+      const supportLeg = altSide ? coach.rightLeg : coach.leftLeg;
       const sideSign = altSide ? -1 : 1;
-      const lift = (1 - Math.cos(a)) * 0.5;
-      activeLeg.hip.rotation.x = -lift * 1.1;
-      activeLeg.hip.rotation.z = sideSign * Math.sin(a) * 0.55;
-      activeLeg.knee.rotation.x = lift * 1.4;
-      coach.leftArm.shoulder.rotation.z = -0.35;
-      coach.rightArm.shoulder.rotation.z = 0.35;
-      cue = "한쪽 무릎을 들어 바깥쪽으로 크게 원을 그리며 고관절을 풀어줍니다.";
+      const lift = (1 - cosA) * 0.5;
+      const smoothLift = lift * lift * (3 - 2 * lift);
+      coach.pelvis.rotation.z = -sideSign * 0.04 * smoothLift;
+      coach.spine.rotation.z = sideSign * 0.03 * smoothLift;
+      supportLeg.knee.rotation.x = 0.08;
+      activeLeg.hip.rotation.x = -clamp(smoothLift * 0.98, 0, 1.1);
+      activeLeg.hip.rotation.z = sideSign * wave * 0.48;
+      activeLeg.knee.rotation.x = clamp(smoothLift * 1.28, 0, 1.4);
+      coach.leftArm.shoulder.rotation.set(0.05, 0, -0.32);
+      coach.rightArm.shoulder.rotation.set(0.05, 0, 0.32);
+      cue = "골반이 옆으로 기울지 않게 코어를 잡고 바깥쪽으로 부드럽게 원을 그리세요.";
     } else if (id === "squat") {
-      coach.pelvis.position.set(0, 0.94 - s * 0.36, -s * 0.16);
-      coach.spine.rotation.x = s * 0.48;
-      coach.headGroup.rotation.x = -s * 0.35;
-      coach.leftLeg.hip.rotation.x = -s * 1.35;
-      coach.leftLeg.knee.rotation.x = s * 1.65;
-      coach.leftLeg.foot.rotation.x = -s * 0.3;
-      coach.rightLeg.hip.rotation.x = -s * 1.35;
-      coach.rightLeg.knee.rotation.x = s * 1.65;
-      coach.rightLeg.foot.rotation.x = -s * 0.3;
-      coach.leftArm.shoulder.rotation.set(-s * 1.35, 0, -0.12);
-      coach.rightArm.shoulder.rotation.set(-s * 1.35, 0, 0.12);
-      cue = s > 0.5 ? "힙을 뒤로 빼며 천천히 앉기 · 무릎과 발끝 방향 일치" : "발뒤꿈치로 바닥을 밀며 코어에 힘을 주고 일어나기";
+      // 좋은 자세: 고관절 선행 굴곡 + 무릎 발끝 정렬 + 허리 말림(butt wink) 억제 + 시선 수평
+      const hipLead = clamp(s * 1.12, 0, 1);
+      coach.pelvis.position.set(0, 0.94 - s * 0.34, s * -0.17);
+      coach.pelvis.rotation.x = s * 0.14;
+      coach.spine.rotation.x = clamp(s * 0.34, 0, 0.42);
+      coach.headGroup.rotation.x = -coach.spine.rotation.x * 0.72 - coach.pelvis.rotation.x * 0.4;
+      coach.leftLeg.hip.rotation.x = -clamp(hipLead * 1.24, 0, 1.32);
+      coach.leftLeg.knee.rotation.x = clamp(s * 1.48, 0, 1.58);
+      coach.leftLeg.foot.rotation.x = -s * 0.24;
+      coach.rightLeg.hip.rotation.x = -clamp(hipLead * 1.24, 0, 1.32);
+      coach.rightLeg.knee.rotation.x = clamp(s * 1.48, 0, 1.58);
+      coach.rightLeg.foot.rotation.x = -s * 0.24;
+      coach.leftArm.shoulder.rotation.set(-s * 1.18, 0.12 * s, -0.14);
+      coach.rightArm.shoulder.rotation.set(-s * 1.18, -0.12 * s, 0.14);
+      coach.leftArm.elbow.rotation.x = -0.25 * s;
+      coach.rightArm.elbow.rotation.x = -0.25 * s;
+      cue = s > 0.5 ? "엉덩이를 뒤로 빼며 중립 척추 유지 · 무릎과 발끝 방향 정렬" : "발바닥 전체로 바닥을 밀며 코어 긴장을 유지하고 일어나기";
     } else if (id === "pushup") {
+      // 좋은 자세: 팔꿈치 약 35~45° 내전(어깨 충돌 회피), 견갑골 안정, 몸통 일직선
       const baseTilt = 0.72;
-      const dip = s * 0.26;
-      coach.pelvis.position.set(0, 0.72 - dip * 0.45, -0.18 + dip * 0.12);
-      coach.pelvis.rotation.x = baseTilt + dip;
-      coach.headGroup.rotation.x = -0.45;
-      coach.leftLeg.foot.rotation.x = -(baseTilt + dip);
-      coach.rightLeg.foot.rotation.x = -(baseTilt + dip);
-      coach.leftArm.shoulder.rotation.set(-1.35 + s * 0.55, 0, -0.25 - s * 0.25);
-      coach.leftArm.elbow.rotation.x = -0.15 - s * 1.15;
-      coach.rightArm.shoulder.rotation.set(-1.35 + s * 0.55, 0, 0.25 + s * 0.25);
-      coach.rightArm.elbow.rotation.x = -0.15 - s * 1.15;
-      cue = s > 0.5 ? "몸통을 일직선으로 유지하며 가슴을 벤치 쪽으로 내리기" : "팔꿈치를 펴며 매끄럽게 밀어 올리기";
+      const dip = s * 0.22;
+      coach.pelvis.position.set(0, 0.72 - dip * 0.35, -0.18 + dip * 0.08);
+      coach.pelvis.rotation.x = baseTilt + dip * 0.55;
+      coach.spine.rotation.x = -0.04 * s;
+      coach.headGroup.rotation.x = -0.36;
+      coach.leftLeg.foot.rotation.x = -(baseTilt + dip * 0.55);
+      coach.rightLeg.foot.rotation.x = -(baseTilt + dip * 0.55);
+      const flareZ = 0.22 + s * 0.16;
+      coach.leftArm.shoulder.rotation.set(-1.26 + s * 0.44, 0.1, -flareZ);
+      coach.leftArm.elbow.rotation.x = -0.18 - s * 0.96;
+      coach.rightArm.shoulder.rotation.set(-1.26 + s * 0.44, -0.1, flareZ);
+      coach.rightArm.elbow.rotation.x = -0.18 - s * 0.96;
+      cue = s > 0.5 ? "팔꿈치를 몸통에서 35~45° 각도로 유지하며 가슴을 내리기" : "견갑골을 밀어내며 머리-등-골반 일직선으로 밀어 올리기";
     } else if (id === "burpee") {
+      // 좋은 자세: 힌지·스쿼트·플랭크 전환 시 요추 꺾임과 착지 충격 억제
       let t = 0;
+      const ease = (x) => { const c = clamp(x, 0, 1); return c * c * (3 - 2 * c); };
       if (phase < 0.25) {
-        t = phase / 0.25;
-        coach.pelvis.position.set(0, 0.94 - t * 0.52, -t * 0.1);
-        coach.spine.rotation.x = t * 0.65;
-        coach.leftLeg.hip.rotation.x = -t * 1.65;
-        coach.leftLeg.knee.rotation.x = t * 2.1;
-        coach.rightLeg.hip.rotation.x = -t * 1.65;
-        coach.rightLeg.knee.rotation.x = t * 2.1;
-        coach.leftArm.shoulder.rotation.x = -2.8 * (1 - t) - 0.7 * t;
-        coach.rightArm.shoulder.rotation.x = -2.8 * (1 - t) - 0.7 * t;
-        cue = "1단계: 무릎을 굽혀 앉으며 양손을 바닥에 짚기";
+        t = ease(phase / 0.25);
+        coach.pelvis.position.set(0, 0.94 - t * 0.50, -t * 0.10);
+        coach.spine.rotation.x = t * 0.46;
+        coach.headGroup.rotation.x = -t * 0.32;
+        coach.leftLeg.hip.rotation.x = -t * 1.42;
+        coach.leftLeg.knee.rotation.x = t * 1.72;
+        coach.rightLeg.hip.rotation.x = -t * 1.42;
+        coach.rightLeg.knee.rotation.x = t * 1.72;
+        coach.leftArm.shoulder.rotation.x = -2.35 * (1 - t) - 0.72 * t;
+        coach.rightArm.shoulder.rotation.x = -2.35 * (1 - t) - 0.72 * t;
+        cue = "1단계: 힙 힌지와 무릎 굴곡으로 체중을 분산하며 바닥 짚기";
       } else if (phase < 0.55) {
-        t = (phase - 0.25) / 0.30;
-        coach.pelvis.position.set(0, 0.42 - t * 0.18, -0.1 - t * 0.15);
-        coach.pelvis.rotation.x = 0.65 + t * 0.78;
-        coach.spine.rotation.x = 0.65 * (1 - t);
-        coach.leftLeg.hip.rotation.x = -1.65 * (1 - t);
-        coach.leftLeg.knee.rotation.x = 2.1 * (1 - t);
-        coach.rightLeg.hip.rotation.x = -1.65 * (1 - t);
-        coach.rightLeg.knee.rotation.x = 2.1 * (1 - t);
-        coach.leftArm.shoulder.rotation.x = -0.7 - t * 0.75;
-        coach.rightArm.shoulder.rotation.x = -0.7 - t * 0.75;
-        coach.headGroup.rotation.x = -0.8;
-        cue = "2단계: 한 발씩 뒤로 뻗어 플랭크 자세 만들기";
+        t = ease((phase - 0.25) / 0.30);
+        coach.pelvis.position.set(0, 0.44 - t * 0.17, -0.10 - t * 0.14);
+        coach.pelvis.rotation.x = 0.52 + t * 0.84;
+        coach.spine.rotation.x = 0.46 * (1 - t) - 0.04 * t;
+        coach.leftLeg.hip.rotation.x = -1.42 * (1 - t);
+        coach.leftLeg.knee.rotation.x = 1.72 * (1 - t) + 0.08 * t;
+        coach.rightLeg.hip.rotation.x = -1.42 * (1 - t);
+        coach.rightLeg.knee.rotation.x = 1.72 * (1 - t) + 0.08 * t;
+        coach.leftArm.shoulder.rotation.x = -0.72 - t * 0.68;
+        coach.rightArm.shoulder.rotation.x = -0.72 - t * 0.68;
+        coach.headGroup.rotation.x = -0.72;
+        cue = "2단계: 코어 잠금 상태로 한 발씩 뒤로 뻗어 플랭크 정렬";
       } else if (phase < 0.80) {
-        t = (phase - 0.55) / 0.25;
+        t = ease((phase - 0.55) / 0.25);
         const r = 1 - t;
-        coach.pelvis.position.set(0, 0.42 - r * 0.18, -0.1 - r * 0.15);
-        coach.pelvis.rotation.x = 0.65 + r * 0.78;
-        coach.spine.rotation.x = 0.65 * t;
-        coach.leftLeg.hip.rotation.x = -1.65 * t;
-        coach.leftLeg.knee.rotation.x = 2.1 * t;
-        coach.rightLeg.hip.rotation.x = -1.65 * t;
-        coach.rightLeg.knee.rotation.x = 2.1 * t;
-        coach.leftArm.shoulder.rotation.x = -0.7 - r * 0.75;
-        coach.rightArm.shoulder.rotation.x = -0.7 - r * 0.75;
-        cue = "3단계: 양발을 손 쪽으로 당겨 스쿼트 자세 복귀";
+        coach.pelvis.position.set(0, 0.44 - r * 0.17, -0.10 - r * 0.14);
+        coach.pelvis.rotation.x = 0.52 + r * 0.84;
+        coach.spine.rotation.x = 0.46 * t;
+        coach.leftLeg.hip.rotation.x = -1.42 * t;
+        coach.leftLeg.knee.rotation.x = 1.72 * t;
+        coach.rightLeg.hip.rotation.x = -1.42 * t;
+        coach.rightLeg.knee.rotation.x = 1.72 * t;
+        coach.leftArm.shoulder.rotation.x = -0.72 - r * 0.68;
+        coach.rightArm.shoulder.rotation.x = -0.72 - r * 0.68;
+        cue = "3단계: 복부 긴장을 유지하며 발을 손 쪽으로 당겨 복귀";
       } else {
-        t = (phase - 0.80) / 0.20;
+        t = ease((phase - 0.80) / 0.20);
         const r = 1 - t;
-        coach.pelvis.position.set(0, 0.94 - r * 0.52, -r * 0.1);
-        coach.spine.rotation.x = r * 0.65;
-        coach.leftLeg.hip.rotation.x = -r * 1.65;
-        coach.leftLeg.knee.rotation.x = r * 2.1;
-        coach.rightLeg.hip.rotation.x = -r * 1.65;
-        coach.rightLeg.knee.rotation.x = r * 2.1;
-        coach.leftArm.shoulder.rotation.x = -2.8 * t - 0.7 * r;
-        coach.rightArm.shoulder.rotation.x = -2.8 * t - 0.7 * r;
-        cue = "4단계: 허리를 곧게 펴며 일어나 양팔 위로 뻗기";
+        coach.pelvis.position.set(0, 0.94 - r * 0.50, -r * 0.10);
+        coach.spine.rotation.x = r * 0.46;
+        coach.leftLeg.hip.rotation.x = -r * 1.42;
+        coach.leftLeg.knee.rotation.x = r * 1.72;
+        coach.rightLeg.hip.rotation.x = -r * 1.42;
+        coach.rightLeg.knee.rotation.x = r * 1.72;
+        coach.leftArm.shoulder.rotation.x = -2.35 * t - 0.72 * r;
+        coach.rightArm.shoulder.rotation.x = -2.35 * t - 0.72 * r;
+        cue = "4단계: 둔근을 조이며 일어서고 과도한 허리 젖힘 없이 만세";
       }
     } else if (id === "birddog") {
+      // 좋은 자세: 골반 수평 유지(항회전), 경추 중립, 팔·다리 과신전 제한
       coach.pelvis.position.set(0, 0.44, -0.22);
-      coach.pelvis.rotation.x = 1.52;
-      coach.headGroup.rotation.x = -1.1;
-      coach.leftLeg.hip.rotation.x = -1.52;
-      coach.leftLeg.knee.rotation.x = 1.55;
-      coach.rightLeg.hip.rotation.x = -1.52;
-      coach.rightLeg.knee.rotation.x = 1.55;
-      coach.leftArm.shoulder.rotation.x = -1.52;
-      coach.rightArm.shoulder.rotation.x = -1.52;
+      coach.pelvis.rotation.x = 1.50;
+      coach.spine.rotation.x = -0.04;
+      coach.headGroup.rotation.x = -0.96;
+      coach.leftLeg.hip.rotation.x = -1.50;
+      coach.leftLeg.knee.rotation.x = 1.48;
+      coach.rightLeg.hip.rotation.x = -1.50;
+      coach.rightLeg.knee.rotation.x = 1.48;
+      coach.leftArm.shoulder.rotation.x = -1.50;
+      coach.rightArm.shoulder.rotation.x = -1.50;
       if (!altSide) {
-        coach.rightArm.shoulder.rotation.x = -1.52 - s * 1.52;
-        coach.leftLeg.hip.rotation.x = -1.52 + s * 1.52;
-        coach.leftLeg.knee.rotation.x = 1.55 * (1 - s);
-        cue = "좌우 교대: 오른팔과 왼다리를 지면과 수평이 되게 길게 뻗기";
+        coach.pelvis.rotation.z = -0.03 * s;
+        coach.rightArm.shoulder.rotation.x = clamp(-1.50 - s * 1.28, -2.78, -1.50);
+        coach.leftLeg.hip.rotation.x = clamp(-1.50 + s * 1.28, -1.50, -0.22);
+        coach.leftLeg.knee.rotation.x = 1.48 * (1 - s) + 0.08 * s;
+        cue = "좌우 교대: 골반이 틀어지지 않게 오른팔·왼다리 수평 연장";
       } else {
-        coach.leftArm.shoulder.rotation.x = -1.52 - s * 1.52;
-        coach.rightLeg.hip.rotation.x = -1.52 + s * 1.52;
-        coach.rightLeg.knee.rotation.x = 1.55 * (1 - s);
-        cue = "좌우 교대: 왼팔과 오른다리를 지면과 수평이 되게 길게 뻗기";
+        coach.pelvis.rotation.z = 0.03 * s;
+        coach.leftArm.shoulder.rotation.x = clamp(-1.50 - s * 1.28, -2.78, -1.50);
+        coach.rightLeg.hip.rotation.x = clamp(-1.50 + s * 1.28, -1.50, -0.22);
+        coach.rightLeg.knee.rotation.x = 1.48 * (1 - s) + 0.08 * s;
+        cue = "좌우 교대: 골반이 틀어지지 않게 왼팔·오른다리 수평 연장";
       }
     } else if (id === "plank") {
-      const breath = Math.sin(phase * Math.PI * 2) * 0.012;
+      // 좋은 자세: 어깨 아래 팔꿈치 정렬, 후방 골반 경사로 요추 과신전 방지, 호흡 연동
+      const breath = wave * 0.012;
       coach.pelvis.position.set(0, 0.25 + breath, -0.25);
-      coach.pelvis.rotation.x = 1.44;
-      coach.headGroup.rotation.x = -1.0;
-      coach.leftArm.shoulder.rotation.set(-1.35, 0, -0.15);
-      coach.leftArm.elbow.rotation.x = -1.55;
-      coach.rightArm.shoulder.rotation.set(-1.35, 0, 0.15);
-      coach.rightArm.elbow.rotation.x = -1.55;
-      cue = "복부와 둔근에 힘을 모아 머리부터 발끝까지 일직선 유지";
+      coach.pelvis.rotation.x = 1.47;
+      coach.spine.rotation.x = -0.05 + breath * 1.5;
+      coach.headGroup.rotation.x = -0.96;
+      coach.leftArm.shoulder.rotation.set(-1.38, 0.06, -0.14);
+      coach.leftArm.elbow.rotation.x = -1.52;
+      coach.rightArm.shoulder.rotation.set(-1.38, -0.06, 0.14);
+      coach.rightArm.elbow.rotation.x = -1.52;
+      cue = "아랫배와 둔근을 조여 허리 꺼짐·엉덩이 들림 없이 일직선 유지";
     } else {
       coach.pelvis.position.y = 0.94 + Math.abs(wave) * 0.015;
-      coach.leftLeg.hip.rotation.x = -wave * 0.35;
-      coach.leftLeg.knee.rotation.x = Math.max(0, wave) * 0.45;
-      coach.rightLeg.hip.rotation.x = wave * 0.35;
-      coach.rightLeg.knee.rotation.x = Math.max(0, -wave) * 0.45;
-      coach.leftArm.shoulder.rotation.x = wave * 0.35;
-      coach.rightArm.shoulder.rotation.x = -wave * 0.35;
-      cue = "깊게 호흡을 고르며 가볍게 제자리 워킹으로 휴식하세요.";
+      coach.spine.rotation.x = -0.02;
+      coach.leftLeg.hip.rotation.x = -wave * 0.30;
+      coach.leftLeg.knee.rotation.x = Math.max(0, wave) * 0.40;
+      coach.rightLeg.hip.rotation.x = wave * 0.30;
+      coach.rightLeg.knee.rotation.x = Math.max(0, -wave) * 0.40;
+      coach.leftArm.shoulder.rotation.x = wave * 0.30;
+      coach.rightArm.shoulder.rotation.x = -wave * 0.30;
+      cue = "어깨 힘을 빼고 복식호흡으로 심박수를 안정시키세요.";
     }
 
-    coach.ponytail.rotation.x = Math.sin(phase * Math.PI * 2) * 0.18;
+    if (coach.ponytail) coach.ponytail.rotation.x = wave * 0.16;
     const cueEl = document.getElementById("cueBanner");
     cueEl.textContent = cue;
     cueEl.className = (id === "rest") ? "cue-banner rest" : "cue-banner";
@@ -1407,200 +1423,215 @@
 
   function applyFallbackPose(id, phase, altSide) {
     resetFallbackPose();
-    const s = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
-    const wave = Math.sin(phase * Math.PI * 2);
+    const tau = Math.PI * 2;
+    const a = phase * tau;
+    const rawS = 0.5 - 0.5 * Math.cos(a);
+    // Smoothstep 이징으로 상·하단 전환(반전) 시 관절 가속도 스파이크 완화
+    const s = rawS * rawS * (3 - 2 * rawS);
+    const wave = Math.sin(a);
+    const cosA = Math.cos(a);
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     benchGroup.visible = (id === "pushup");
     let cue = "";
 
     if (id === "march") {
+      // 좋은 자세: 중립 척추, 시선 수평, 반대팔·다리 교차 스윙, 발목 배측굴곡 유지
       const liftL = Math.max(0, wave);
       const liftR = Math.max(0, -wave);
+      const smoothL = liftL * liftL * (3 - 2 * liftL);
+      const smoothR = liftR * liftR * (3 - 2 * liftR);
       coach.pelvis.position.y = 0.56 + Math.abs(wave) * 0.025;
-      coach.leftLeg.hip.rotation.x = -liftL * 1.15;
-      coach.leftLeg.knee.rotation.x = liftL * 1.45;
-      coach.rightLeg.hip.rotation.x = -liftR * 1.15;
-      coach.rightLeg.knee.rotation.x = liftR * 1.45;
-      coach.leftArm.shoulder.rotation.x = -wave * 0.75;
-      coach.leftArm.elbow.rotation.x = -0.7;
-      coach.rightArm.shoulder.rotation.x = wave * 0.75;
-      coach.rightArm.elbow.rotation.x = -0.7;
-      cue = "허리를 세우고 무릎을 번갈아 들어 올리며 팔을 앞뒤로 흔드세요.";
+      coach.pelvis.rotation.z = wave * 0.025;
+      coach.spine.rotation.x = -0.02;
+      coach.spine.rotation.z = -wave * 0.02;
+      coach.headGroup.rotation.x = 0.02;
+      coach.leftLeg.hip.rotation.x = -clamp(smoothL * 1.05, 0, 1.15);
+      coach.leftLeg.knee.rotation.x = clamp(smoothL * 1.32, 0, 1.45);
+      coach.leftLeg.foot.rotation.x = -smoothL * 0.14;
+      coach.rightLeg.hip.rotation.x = -clamp(smoothR * 1.05, 0, 1.15);
+      coach.rightLeg.knee.rotation.x = clamp(smoothR * 1.32, 0, 1.45);
+      coach.rightLeg.foot.rotation.x = -smoothR * 0.14;
+      coach.leftArm.shoulder.rotation.x = -wave * 0.62;
+      coach.leftArm.elbow.rotation.x = -0.58 - 0.12 * Math.max(0, -wave);
+      coach.rightArm.shoulder.rotation.x = wave * 0.62;
+      coach.rightArm.elbow.rotation.x = -0.58 - 0.12 * wave;
+      cue = "귀-어깨-골반 수직 정렬을 유지하며 무릎과 반대팔을 리듬감 있게 교차하세요.";
     } else if (id === "armcircles") {
-      const a = phase * Math.PI * 2;
-      // 인체공학 360° 암서클:
-      // 1) 상단/후방 구간에서 견갑골 상방회전 + 흉추 신전(가슴 열림) + 외회전으로 충돌(impingement) 회피
-      // 2) 하단/전방 구간에서 견갑골 하강 + 흉추 미세 굴곡으로 자연스러운 원 궤적 유지
-      // 3) 팔꿈치는 완전 과신전 대신 5~18° 소프트 락, 궤적은 닫힌 360° 원이 되도록 위상 정렬
-      const sinA = Math.sin(a);
-      const cosA = Math.cos(a);
-      const overheadFactor = Math.max(0, sinA);
+      // 인체공학 360° 암서클: 견갑골 상방회전/외회전 연동 + 흉추 미세 개방 + 팔꿈치 소프트 락
+      const overheadFactor = Math.max(0, wave);
       const behindFactor = Math.max(0, -cosA);
-
-      // 관절 가동범위(ROM) 클램프 기반 회전
-      const swingX = Math.max(-1.35, Math.min(1.25, cosA * 1.18));
-      const baseAbduction = 1.26;
-      const liftZ = Math.max(0.18, Math.min(2.68, baseAbduction + sinA * 1.16));
-
-      // 어깨 외회전(Y): 머리 위·뒤로 넘어갈 때 상완골두가 견봉 아래를 부드럽게 통과하도록 보정
+      const swingX = clamp(cosA * 1.18, -1.35, 1.25);
+      const liftZ = clamp(1.26 + wave * 1.16, 0.18, 2.68);
       const extRotY = 0.14 + overheadFactor * 0.28 + behindFactor * 0.14;
+      const spinePitch = -(overheadFactor * 0.09 + behindFactor * 0.05) + Math.max(0, -wave) * 0.05;
 
-      // 흉추·골반·경추 연동 (과도한 요추 신전 방지, 흉추 위주 미세 개방)
-      const thoracicExt = -(overheadFactor * 0.09 + behindFactor * 0.05);
-      const thoracicFlex = Math.max(0, -sinA) * 0.05;
-      const spinePitch = thoracicExt + thoracicFlex;
-      const pelvisYaw = sinA * 0.02;
-      const spineRoll = -cosA * 0.025;
-
-      coach.pelvis.rotation.y = pelvisYaw;
+      coach.pelvis.rotation.y = wave * 0.02;
       coach.spine.rotation.x = spinePitch;
-      coach.spine.rotation.z = spineRoll;
-      // 시선은 정면 수평 유지
+      coach.spine.rotation.z = -cosA * 0.025;
       coach.headGroup.rotation.x = -spinePitch * 0.75;
-
-      // 회전 순서: 외전(Z) -> 전후 스윙(X) -> 외회전(Y) 순으로 해부학 축 정렬
       coach.leftArm.shoulder.rotation.order = "ZXY";
       coach.rightArm.shoulder.rotation.order = "ZXY";
       coach.leftArm.shoulder.rotation.set(swingX, -extRotY, -liftZ);
       coach.rightArm.shoulder.rotation.set(swingX, extRotY, liftZ);
-
-      // 팔꿈치 미세 굴곡(소프트 락)으로 관절 스트레스 분산
-      const elbowSoft = -0.10 - 0.16 * Math.max(0, -sinA) - 0.06 * overheadFactor;
+      const elbowSoft = -0.10 - 0.16 * Math.max(0, -wave) - 0.06 * overheadFactor;
       coach.leftArm.elbow.rotation.set(elbowSoft, 0, 0);
       coach.rightArm.elbow.rotation.set(elbowSoft, 0, 0);
-
       cue = "어깨 외회전과 가슴 열림을 함께 쓰며 측면에서 360° 큰 원을 부드럽게 그리세요.";
     } else if (id === "hipcircles") {
-      const a = phase * Math.PI * 2;
+      // 좋은 자세: 지지발 코어 안정화, 골반 과회전 억제, 고관절 외전·외회전 궤적
       const activeLeg = altSide ? coach.leftLeg : coach.rightLeg;
+      const supportLeg = altSide ? coach.rightLeg : coach.leftLeg;
       const sideSign = altSide ? -1 : 1;
-      const lift = (1 - Math.cos(a)) * 0.5;
-      activeLeg.hip.rotation.x = -lift * 1.1;
-      activeLeg.hip.rotation.z = sideSign * Math.sin(a) * 0.55;
-      activeLeg.knee.rotation.x = lift * 1.4;
-      coach.leftArm.shoulder.rotation.z = -0.35;
-      coach.rightArm.shoulder.rotation.z = 0.35;
-      cue = "한쪽 무릎을 들어 바깥쪽으로 크게 원을 그리며 고관절을 풀어줍니다.";
+      const lift = (1 - cosA) * 0.5;
+      const smoothLift = lift * lift * (3 - 2 * lift);
+      coach.pelvis.rotation.z = -sideSign * 0.04 * smoothLift;
+      coach.spine.rotation.z = sideSign * 0.03 * smoothLift;
+      supportLeg.knee.rotation.x = 0.08;
+      activeLeg.hip.rotation.x = -clamp(smoothLift * 0.98, 0, 1.1);
+      activeLeg.hip.rotation.z = sideSign * wave * 0.48;
+      activeLeg.knee.rotation.x = clamp(smoothLift * 1.28, 0, 1.4);
+      coach.leftArm.shoulder.rotation.set(0.05, 0, -0.32);
+      coach.rightArm.shoulder.rotation.set(0.05, 0, 0.32);
+      cue = "골반이 옆으로 기울지 않게 코어를 잡고 바깥쪽으로 부드럽게 원을 그리세요.";
     } else if (id === "squat") {
-      coach.pelvis.position.set(0, 0.56 - s * 0.18, -s * 0.08);
-      coach.spine.rotation.x = s * 0.48;
-      coach.headGroup.rotation.x = -s * 0.35;
-      coach.leftLeg.hip.rotation.x = -s * 1.35;
-      coach.leftLeg.knee.rotation.x = s * 1.65;
-      coach.leftLeg.foot.rotation.x = -s * 0.3;
-      coach.rightLeg.hip.rotation.x = -s * 1.35;
-      coach.rightLeg.knee.rotation.x = s * 1.65;
-      coach.rightLeg.foot.rotation.x = -s * 0.3;
-      coach.leftArm.shoulder.rotation.set(-s * 1.35, 0, -0.12);
-      coach.rightArm.shoulder.rotation.set(-s * 1.35, 0, 0.12);
-      cue = s > 0.5 ? "힙을 뒤로 빼며 천천히 앉기 · 무릎과 발끝 방향 일치" : "발뒤꿈치로 바닥을 밀며 코어에 힘을 주고 일어나기";
+      // 좋은 자세: 고관절 선행 굴곡 + 무릎 발끝 정렬 + 허리 말림(butt wink) 억제 + 시선 수평
+      const hipLead = clamp(s * 1.12, 0, 1);
+      coach.pelvis.position.set(0, 0.56 - s * 0.17, s * -0.09);
+      coach.pelvis.rotation.x = s * 0.14;
+      coach.spine.rotation.x = clamp(s * 0.34, 0, 0.42);
+      coach.headGroup.rotation.x = -coach.spine.rotation.x * 0.72 - coach.pelvis.rotation.x * 0.4;
+      coach.leftLeg.hip.rotation.x = -clamp(hipLead * 1.24, 0, 1.32);
+      coach.leftLeg.knee.rotation.x = clamp(s * 1.48, 0, 1.58);
+      coach.leftLeg.foot.rotation.x = -s * 0.24;
+      coach.rightLeg.hip.rotation.x = -clamp(hipLead * 1.24, 0, 1.32);
+      coach.rightLeg.knee.rotation.x = clamp(s * 1.48, 0, 1.58);
+      coach.rightLeg.foot.rotation.x = -s * 0.24;
+      coach.leftArm.shoulder.rotation.set(-s * 1.18, 0.12 * s, -0.14);
+      coach.rightArm.shoulder.rotation.set(-s * 1.18, -0.12 * s, 0.14);
+      coach.leftArm.elbow.rotation.x = -0.25 * s;
+      coach.rightArm.elbow.rotation.x = -0.25 * s;
+      cue = s > 0.5 ? "엉덩이를 뒤로 빼며 중립 척추 유지 · 무릎과 발끝 방향 정렬" : "발바닥 전체로 바닥을 밀며 코어 긴장을 유지하고 일어나기";
     } else if (id === "pushup") {
+      // 좋은 자세: 팔꿈치 약 35~45° 내전(어깨 충돌 회피), 견갑골 안정, 몸통 일직선
       const baseTilt = 0.72;
-      const dip = s * 0.26;
-      coach.pelvis.position.set(0, 0.56 - dip * 0.2, -0.12 + dip * 0.08);
-      coach.pelvis.rotation.x = baseTilt + dip;
-      coach.headGroup.rotation.x = -0.45;
-      coach.leftLeg.foot.rotation.x = -(baseTilt + dip);
-      coach.rightLeg.foot.rotation.x = -(baseTilt + dip);
-      coach.leftArm.shoulder.rotation.set(-1.35 + s * 0.55, 0, -0.25 - s * 0.25);
-      coach.leftArm.elbow.rotation.x = -0.15 - s * 1.15;
-      coach.rightArm.shoulder.rotation.set(-1.35 + s * 0.55, 0, 0.25 + s * 0.25);
-      coach.rightArm.elbow.rotation.x = -0.15 - s * 1.15;
-      cue = s > 0.5 ? "몸통을 일직선으로 유지하며 가슴을 벤치 쪽으로 내리기" : "팔꿈치를 펴며 매끄럽게 밀어 올리기";
+      const dip = s * 0.22;
+      coach.pelvis.position.set(0, 0.56 - dip * 0.35, -0.12 + dip * 0.08);
+      coach.pelvis.rotation.x = baseTilt + dip * 0.55;
+      coach.spine.rotation.x = -0.04 * s;
+      coach.headGroup.rotation.x = -0.36;
+      coach.leftLeg.foot.rotation.x = -(baseTilt + dip * 0.55);
+      coach.rightLeg.foot.rotation.x = -(baseTilt + dip * 0.55);
+      const flareZ = 0.22 + s * 0.16;
+      coach.leftArm.shoulder.rotation.set(-1.26 + s * 0.44, 0.1, -flareZ);
+      coach.leftArm.elbow.rotation.x = -0.18 - s * 0.96;
+      coach.rightArm.shoulder.rotation.set(-1.26 + s * 0.44, -0.1, flareZ);
+      coach.rightArm.elbow.rotation.x = -0.18 - s * 0.96;
+      cue = s > 0.5 ? "팔꿈치를 몸통에서 35~45° 각도로 유지하며 가슴을 내리기" : "견갑골을 밀어내며 머리-등-골반 일직선으로 밀어 올리기";
     } else if (id === "burpee") {
+      // 좋은 자세: 힌지·스쿼트·플랭크 전환 시 요추 꺾임과 착지 충격 억제
       let t = 0;
+      const ease = (x) => { const c = clamp(x, 0, 1); return c * c * (3 - 2 * c); };
       if (phase < 0.25) {
-        t = phase / 0.25;
-        coach.pelvis.position.set(0, 0.94 - t * 0.52, -t * 0.1);
-        coach.spine.rotation.x = t * 0.65;
-        coach.leftLeg.hip.rotation.x = -t * 1.65;
-        coach.leftLeg.knee.rotation.x = t * 2.1;
-        coach.rightLeg.hip.rotation.x = -t * 1.65;
-        coach.rightLeg.knee.rotation.x = t * 2.1;
-        coach.leftArm.shoulder.rotation.x = -2.8 * (1 - t) - 0.7 * t;
-        coach.rightArm.shoulder.rotation.x = -2.8 * (1 - t) - 0.7 * t;
-        cue = "1단계: 무릎을 굽혀 앉으며 양손을 바닥에 짚기";
+        t = ease(phase / 0.25);
+        coach.pelvis.position.set(0, 0.94 - t * 0.50, -t * 0.10);
+        coach.spine.rotation.x = t * 0.46;
+        coach.headGroup.rotation.x = -t * 0.32;
+        coach.leftLeg.hip.rotation.x = -t * 1.42;
+        coach.leftLeg.knee.rotation.x = t * 1.72;
+        coach.rightLeg.hip.rotation.x = -t * 1.42;
+        coach.rightLeg.knee.rotation.x = t * 1.72;
+        coach.leftArm.shoulder.rotation.x = -2.35 * (1 - t) - 0.72 * t;
+        coach.rightArm.shoulder.rotation.x = -2.35 * (1 - t) - 0.72 * t;
+        cue = "1단계: 힙 힌지와 무릎 굴곡으로 체중을 분산하며 바닥 짚기";
       } else if (phase < 0.55) {
-        t = (phase - 0.25) / 0.30;
-        coach.pelvis.position.set(0, 0.42 - t * 0.18, -0.1 - t * 0.15);
-        coach.pelvis.rotation.x = 0.65 + t * 0.78;
-        coach.spine.rotation.x = 0.65 * (1 - t);
-        coach.leftLeg.hip.rotation.x = -1.65 * (1 - t);
-        coach.leftLeg.knee.rotation.x = 2.1 * (1 - t);
-        coach.rightLeg.hip.rotation.x = -1.65 * (1 - t);
-        coach.rightLeg.knee.rotation.x = 2.1 * (1 - t);
-        coach.leftArm.shoulder.rotation.x = -0.7 - t * 0.75;
-        coach.rightArm.shoulder.rotation.x = -0.7 - t * 0.75;
-        coach.headGroup.rotation.x = -0.8;
-        cue = "2단계: 한 발씩 뒤로 뻗어 플랭크 자세 만들기";
+        t = ease((phase - 0.25) / 0.30);
+        coach.pelvis.position.set(0, 0.44 - t * 0.17, -0.10 - t * 0.14);
+        coach.pelvis.rotation.x = 0.52 + t * 0.84;
+        coach.spine.rotation.x = 0.46 * (1 - t) - 0.04 * t;
+        coach.leftLeg.hip.rotation.x = -1.42 * (1 - t);
+        coach.leftLeg.knee.rotation.x = 1.72 * (1 - t) + 0.08 * t;
+        coach.rightLeg.hip.rotation.x = -1.42 * (1 - t);
+        coach.rightLeg.knee.rotation.x = 1.72 * (1 - t) + 0.08 * t;
+        coach.leftArm.shoulder.rotation.x = -0.72 - t * 0.68;
+        coach.rightArm.shoulder.rotation.x = -0.72 - t * 0.68;
+        coach.headGroup.rotation.x = -0.72;
+        cue = "2단계: 코어 잠금 상태로 한 발씩 뒤로 뻗어 플랭크 정렬";
       } else if (phase < 0.80) {
-        t = (phase - 0.55) / 0.25;
+        t = ease((phase - 0.55) / 0.25);
         const r = 1 - t;
-        coach.pelvis.position.set(0, 0.42 - r * 0.18, -0.1 - r * 0.15);
-        coach.pelvis.rotation.x = 0.65 + r * 0.78;
-        coach.spine.rotation.x = 0.65 * t;
-        coach.leftLeg.hip.rotation.x = -1.65 * t;
-        coach.leftLeg.knee.rotation.x = 2.1 * t;
-        coach.rightLeg.hip.rotation.x = -1.65 * t;
-        coach.rightLeg.knee.rotation.x = 2.1 * t;
-        coach.leftArm.shoulder.rotation.x = -0.7 - r * 0.75;
-        coach.rightArm.shoulder.rotation.x = -0.7 - r * 0.75;
-        cue = "3단계: 양발을 손 쪽으로 당겨 스쿼트 자세 복귀";
+        coach.pelvis.position.set(0, 0.44 - r * 0.17, -0.10 - r * 0.14);
+        coach.pelvis.rotation.x = 0.52 + r * 0.84;
+        coach.spine.rotation.x = 0.46 * t;
+        coach.leftLeg.hip.rotation.x = -1.42 * t;
+        coach.leftLeg.knee.rotation.x = 1.72 * t;
+        coach.rightLeg.hip.rotation.x = -1.42 * t;
+        coach.rightLeg.knee.rotation.x = 1.72 * t;
+        coach.leftArm.shoulder.rotation.x = -0.72 - r * 0.68;
+        coach.rightArm.shoulder.rotation.x = -0.72 - r * 0.68;
+        cue = "3단계: 복부 긴장을 유지하며 발을 손 쪽으로 당겨 복귀";
       } else {
-        t = (phase - 0.80) / 0.20;
+        t = ease((phase - 0.80) / 0.20);
         const r = 1 - t;
-        coach.pelvis.position.set(0, 0.94 - r * 0.52, -r * 0.1);
-        coach.spine.rotation.x = r * 0.65;
-        coach.leftLeg.hip.rotation.x = -r * 1.65;
-        coach.leftLeg.knee.rotation.x = r * 2.1;
-        coach.rightLeg.hip.rotation.x = -r * 1.65;
-        coach.rightLeg.knee.rotation.x = r * 2.1;
-        coach.leftArm.shoulder.rotation.x = -2.8 * t - 0.7 * r;
-        coach.rightArm.shoulder.rotation.x = -2.8 * t - 0.7 * r;
-        cue = "4단계: 허리를 곧게 펴며 일어나 양팔 위로 뻗기";
+        coach.pelvis.position.set(0, 0.94 - r * 0.50, -r * 0.10);
+        coach.spine.rotation.x = r * 0.46;
+        coach.leftLeg.hip.rotation.x = -r * 1.42;
+        coach.leftLeg.knee.rotation.x = r * 1.72;
+        coach.rightLeg.hip.rotation.x = -r * 1.42;
+        coach.rightLeg.knee.rotation.x = r * 1.72;
+        coach.leftArm.shoulder.rotation.x = -2.35 * t - 0.72 * r;
+        coach.rightArm.shoulder.rotation.x = -2.35 * t - 0.72 * r;
+        cue = "4단계: 둔근을 조이며 일어서고 과도한 허리 젖힘 없이 만세";
       }
     } else if (id === "birddog") {
+      // 좋은 자세: 골반 수평 유지(항회전), 경추 중립, 팔·다리 과신전 제한
       coach.pelvis.position.set(0, 0.36, -0.14);
-      coach.pelvis.rotation.x = 1.52;
-      coach.headGroup.rotation.x = -1.1;
-      coach.leftLeg.hip.rotation.x = -1.52;
-      coach.leftLeg.knee.rotation.x = 1.55;
-      coach.rightLeg.hip.rotation.x = -1.52;
-      coach.rightLeg.knee.rotation.x = 1.55;
-      coach.leftArm.shoulder.rotation.x = -1.52;
-      coach.rightArm.shoulder.rotation.x = -1.52;
+      coach.pelvis.rotation.x = 1.50;
+      coach.spine.rotation.x = -0.04;
+      coach.headGroup.rotation.x = -0.96;
+      coach.leftLeg.hip.rotation.x = -1.50;
+      coach.leftLeg.knee.rotation.x = 1.48;
+      coach.rightLeg.hip.rotation.x = -1.50;
+      coach.rightLeg.knee.rotation.x = 1.48;
+      coach.leftArm.shoulder.rotation.x = -1.50;
+      coach.rightArm.shoulder.rotation.x = -1.50;
       if (!altSide) {
-        coach.rightArm.shoulder.rotation.x = -1.52 - s * 1.52;
-        coach.leftLeg.hip.rotation.x = -1.52 + s * 1.52;
-        coach.leftLeg.knee.rotation.x = 1.55 * (1 - s);
-        cue = "좌우 교대: 오른팔과 왼다리를 지면과 수평이 되게 길게 뻗기";
+        coach.pelvis.rotation.z = -0.03 * s;
+        coach.rightArm.shoulder.rotation.x = clamp(-1.50 - s * 1.28, -2.78, -1.50);
+        coach.leftLeg.hip.rotation.x = clamp(-1.50 + s * 1.28, -1.50, -0.22);
+        coach.leftLeg.knee.rotation.x = 1.48 * (1 - s) + 0.08 * s;
+        cue = "좌우 교대: 골반이 틀어지지 않게 오른팔·왼다리 수평 연장";
       } else {
-        coach.leftArm.shoulder.rotation.x = -1.52 - s * 1.52;
-        coach.rightLeg.hip.rotation.x = -1.52 + s * 1.52;
-        coach.rightLeg.knee.rotation.x = 1.55 * (1 - s);
-        cue = "좌우 교대: 왼팔과 오른다리를 지면과 수평이 되게 길게 뻗기";
+        coach.pelvis.rotation.z = 0.03 * s;
+        coach.leftArm.shoulder.rotation.x = clamp(-1.50 - s * 1.28, -2.78, -1.50);
+        coach.rightLeg.hip.rotation.x = clamp(-1.50 + s * 1.28, -1.50, -0.22);
+        coach.rightLeg.knee.rotation.x = 1.48 * (1 - s) + 0.08 * s;
+        cue = "좌우 교대: 골반이 틀어지지 않게 왼팔·오른다리 수평 연장";
       }
     } else if (id === "plank") {
-      const breath = Math.sin(phase * Math.PI * 2) * 0.012;
+      // 좋은 자세: 어깨 아래 팔꿈치 정렬, 후방 골반 경사로 요추 과신전 방지, 호흡 연동
+      const breath = wave * 0.012;
       coach.pelvis.position.set(0, 0.24 + breath, -0.16);
-      coach.pelvis.rotation.x = 1.44;
-      coach.headGroup.rotation.x = -1.0;
-      coach.leftArm.shoulder.rotation.set(-1.35, 0, -0.15);
-      coach.leftArm.elbow.rotation.x = -1.55;
-      coach.rightArm.shoulder.rotation.set(-1.35, 0, 0.15);
-      coach.rightArm.elbow.rotation.x = -1.55;
-      cue = "복부와 둔근에 힘을 모아 머리부터 발끝까지 일직선 유지";
+      coach.pelvis.rotation.x = 1.47;
+      coach.spine.rotation.x = -0.05 + breath * 1.5;
+      coach.headGroup.rotation.x = -0.96;
+      coach.leftArm.shoulder.rotation.set(-1.38, 0.06, -0.14);
+      coach.leftArm.elbow.rotation.x = -1.52;
+      coach.rightArm.shoulder.rotation.set(-1.38, -0.06, 0.14);
+      coach.rightArm.elbow.rotation.x = -1.52;
+      cue = "아랫배와 둔근을 조여 허리 꺼짐·엉덩이 들림 없이 일직선 유지";
     } else {
       coach.pelvis.position.y = 0.56 + Math.abs(wave) * 0.02;
-      coach.leftLeg.hip.rotation.x = -wave * 0.35;
-      coach.leftLeg.knee.rotation.x = Math.max(0, wave) * 0.45;
-      coach.rightLeg.hip.rotation.x = wave * 0.35;
-      coach.rightLeg.knee.rotation.x = Math.max(0, -wave) * 0.45;
-      coach.leftArm.shoulder.rotation.x = wave * 0.35;
-      coach.rightArm.shoulder.rotation.x = -wave * 0.35;
-      cue = "깊게 호흡을 고르며 가볍게 제자리 워킹으로 휴식하세요.";
+      coach.spine.rotation.x = -0.02;
+      coach.leftLeg.hip.rotation.x = -wave * 0.30;
+      coach.leftLeg.knee.rotation.x = Math.max(0, wave) * 0.40;
+      coach.rightLeg.hip.rotation.x = wave * 0.30;
+      coach.rightLeg.knee.rotation.x = Math.max(0, -wave) * 0.40;
+      coach.leftArm.shoulder.rotation.x = wave * 0.30;
+      coach.rightArm.shoulder.rotation.x = -wave * 0.30;
+      cue = "어깨 힘을 빼고 복식호흡으로 심박수를 안정시키세요.";
     }
 
-    if (coach.ponytail) coach.ponytail.rotation.x = Math.sin(phase * Math.PI * 2) * 0.18;
+    if (coach.ponytail) coach.ponytail.rotation.x = wave * 0.16;
     const cueEl = document.getElementById("cueBanner");
     cueEl.textContent = cue;
     cueEl.className = (id === "rest") ? "cue-banner rest" : "cue-banner";
